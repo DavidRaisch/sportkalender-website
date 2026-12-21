@@ -1,0 +1,2775 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VLde3w/JdpTnTfASWYpKOPFBkmBqlg0QieVZdBu0y/A='; style-src 'sha256-xNcJ/4wQs4pf/IFyXLhGydf6n7eJ5gojJCxmxSo6lDQ='; connect-src https://api.github.com; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="light dark">
+<title>Sportkalender – Einstellungen</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='3' fill='%2315233B'/%3E%3Crect x='9' y='7' width='11' height='16' rx='1.5' fill='%23F4C430' transform='rotate(-8 14 15)'/%3E%3C/svg%3E">
+<style>/* Sportkalender – Einstellungen.
+   Spielplan-Liste auf hellem Papier; die Anzeigetafel unten trägt Stand, Karten und Speichern.
+   Gelbe Karte = Hinweis, rote Karte = Fehler, Rasengrün = gespeichert bzw. Lauf erfolgreich. */
+
+:root {
+  --papier: #F5F6F2;
+  --flaeche: #FFFFFF;
+  --tinte: #15233B;
+  --tinte-leise: #4D5B70;
+  --linie: #CDD3CC;
+  --linie-stark: #15233B;
+  --rasen: #157347;
+  --gelb: #F4C430;
+  --rot: #C8102E;
+  --rot-text: #A80D26;
+  --tafel: #15233B;
+  --tafel-text: #F5F6F2;
+  --markiert: #FBE7A1;
+  --din: "DIN Condensed", "DIN Alternate", "Bahnschrift SemiCondensed", "Bahnschrift", "Roboto Condensed",
+         "sans-serif-condensed", "Arial Narrow", sans-serif;
+  --din-zahl: "DIN Alternate", "Bahnschrift", "Roboto Condensed", "Arial Narrow", sans-serif;
+  --text: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --papier: #0E1726;
+    --flaeche: #15213A;
+    --tinte: #E8ECE4;
+    --tinte-leise: #A9B4C3;
+    --linie: #2B3B56;
+    --linie-stark: #E8ECE4;
+    --rasen: #46B97C;
+    --rot-text: #FF7A8C;
+    --tafel: #E8ECE4;
+    --tafel-text: #0E1726;
+    --markiert: #4A3F14;
+  }
+}
+
+* { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--papier);
+  color: var(--tinte);
+  font: 1rem/1.5 var(--text);
+}
+
+.seite {
+  max-width: 52rem;
+  margin: 0 auto;
+  padding: 0 1.25rem 10rem;
+}
+
+[hidden] { display: none !important; }
+
+a { color: inherit; text-underline-offset: .18em; }
+
+:focus-visible { outline: 3px solid var(--tinte); outline-offset: 2px; }
+
+.unsichtbar {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
+}
+
+/* ------------------------------------------------------------------ Kopf */
+
+.kopf {
+  padding: 1.75rem 0 0;
+  border-bottom: 2px solid var(--linie-stark);
+}
+
+.kopf h1 {
+  margin: 0;
+  font: 700 2.75rem/1 var(--din);
+  letter-spacing: .01em;
+}
+
+.kopf-stand {
+  margin: .35rem 0 1rem;
+  color: var(--tinte-leise);
+}
+
+.reiter {
+  display: flex;
+  gap: 1.25rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  margin-bottom: -2px;
+}
+
+.reiter a {
+  flex: none;
+  padding: .55rem 0 .65rem;
+  border-bottom: 5px solid transparent;
+  text-decoration: none;
+  font-weight: 600;
+  color: var(--tinte-leise);
+}
+
+.reiter a[aria-current="page"] {
+  color: var(--tinte);
+  border-bottom-color: var(--tinte);
+}
+
+/* ------------------------------------------------------------------ Bereiche und Überschriften */
+
+.bereich { padding-top: 1.75rem; }
+
+.bereich > h2 {
+  margin: 0 0 .5rem;
+  font: 700 2.1rem/1.05 var(--din);
+}
+
+.einleitung {
+  margin: 0 0 1.75rem;
+  max-width: 40rem;
+  color: var(--tinte-leise);
+}
+
+h3, h4 { margin: 0; }
+
+.gruppe {
+  border-top: 2px solid var(--linie-stark);
+  padding: 1.25rem 0 1.5rem;
+}
+
+.gruppe > h3 {
+  font: 700 1.6rem/1.1 var(--din);
+  margin-bottom: 1rem;
+}
+
+/* ------------------------------------------------------------------ Sportarten wie ein Spielplan */
+
+.sport {
+  border-top: 2px solid var(--linie-stark);
+  padding: 1.1rem 0 1.75rem;
+}
+
+.sport-kopf {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: .85rem;
+}
+
+.sport-kopf h3 {
+  font: 700 2rem/1 var(--din);
+  display: flex;
+  align-items: baseline;
+  gap: .6rem;
+}
+
+.sport-emoji { font-size: 1.5rem; }
+
+.sport.leer-sport { padding-bottom: .6rem; }
+.sport.leer-sport .sport-kopf { margin-bottom: 0; align-items: center; }
+.sport.leer-sport h3 { font-size: 1.5rem; color: var(--tinte-leise); }
+
+.sport.pausiert .sport-rumpf { opacity: .5; }
+
+.sport-pause {
+  margin: 0 0 .75rem;
+  color: var(--tinte-leise);
+}
+
+.block { margin-bottom: 1.5rem; }
+
+.block > h4 {
+  font-size: 1rem;
+  font-weight: 650;
+  margin-bottom: .35rem;
+}
+
+.eintraege {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--linie);
+}
+
+.eintrag { border-bottom: 1px solid var(--linie); }
+
+.eintrag-zeile {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  column-gap: .5rem;
+  min-height: 3rem;
+  padding: .25rem 0;
+}
+
+.eintrag-name {
+  font-weight: 600;
+  flex: 1 1 8rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.eintrag-knoepfe {
+  display: flex;
+  margin-left: auto;
+}
+
+.eintrag-info {
+  display: block;
+  font-weight: 400;
+  font-size: .875rem;
+  color: var(--tinte-leise);
+}
+
+.eintrag-info.nur::before {
+  content: "";
+  display: inline-block;
+  width: .55rem;
+  height: .55rem;
+  margin-right: .4rem;
+  background: var(--rasen);
+  vertical-align: .05em;
+}
+
+.leer {
+  margin: 0;
+  padding: .75rem 0;
+  border-bottom: 1px solid var(--linie);
+  color: var(--tinte-leise);
+}
+
+.optionen {
+  margin: 0 0 1rem;
+  padding: .75rem 0 .25rem 1rem;
+  border-left: 3px solid var(--linie);
+}
+
+.hinzufuegen {
+  display: flex;
+  gap: .5rem;
+  margin-top: .75rem;
+}
+
+.hinzufuegen > :first-child { flex: 1; min-width: 0; }
+
+.hilfe, .kleingedruckt {
+  margin: .4rem 0 0;
+  font-size: .875rem;
+  color: var(--tinte-leise);
+}
+
+details.mehr {
+  border-top: 1px solid var(--linie);
+  padding-top: .5rem;
+}
+
+details.mehr > summary, details.ausklapp > summary {
+  cursor: pointer;
+  min-height: 2.75rem;
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  font-weight: 600;
+  list-style: none;
+}
+
+details > summary::-webkit-details-marker { display: none; }
+
+details.mehr > summary::before, details.ausklapp > summary::before {
+  content: "";
+  width: 0;
+  height: 0;
+  border-style: solid;
+  border-width: .35rem 0 .35rem .5rem;
+  border-color: transparent transparent transparent currentColor;
+}
+
+details.mehr[open] > summary::before, details.ausklapp[open] > summary::before {
+  border-width: .5rem .35rem 0 .35rem;
+  border-color: currentColor transparent transparent transparent;
+}
+
+details.mehr[open] > summary, details.ausklapp[open] > summary { margin-bottom: .75rem; }
+
+/* ------------------------------------------------------------------ Formularfelder */
+
+.feld {
+  display: grid;
+  gap: .3rem;
+  margin: 0 0 1.1rem;
+}
+
+.feld > label, .feld > .feld-titel, fieldset.feld > legend {
+  font-weight: 600;
+}
+
+fieldset.feld {
+  border: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+fieldset.feld > legend { padding: 0; margin-bottom: .3rem; }
+
+.felder-reihe {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+  column-gap: 1rem;
+}
+
+input[type="text"], input[type="number"], input[type="url"], input[type="password"], select {
+  font: inherit;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0 .75rem;
+  border: 1px solid var(--tinte-leise);
+  border-radius: 2px;
+  background: var(--flaeche);
+  color: var(--tinte);
+}
+
+input::placeholder { color: var(--tinte-leise); opacity: .8; }
+
+input[aria-invalid="true"] { border: 2px solid var(--rot); }
+
+input[type="checkbox"], input[type="radio"] {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
+  accent-color: var(--tinte);
+  flex: none;
+}
+
+.wahl {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  min-height: 2.5rem;
+  font-weight: 400;
+}
+
+.wahl-liste {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+  column-gap: 1rem;
+}
+
+.schalter {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  min-height: 2.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.beispiel {
+  margin: .4rem 0 0;
+  padding: .6rem .75rem;
+  border-left: 3px solid var(--tinte);
+  background: var(--flaeche);
+  overflow-wrap: anywhere;
+}
+
+/* Chips: Länder, Wörter */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem;
+}
+
+.chips:empty { display: none; }
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  padding-left: .6rem;
+  border: 1px solid var(--tinte);
+  border-radius: 2px;
+  background: var(--flaeche);
+}
+
+.chip button {
+  border: 0;
+  background: none;
+  color: inherit;
+  font-size: 1.15rem;
+  line-height: 1;
+  min-width: 2.25rem;
+  min-height: 2.25rem;
+  cursor: pointer;
+}
+
+.platzhalter-knoepfe {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .35rem;
+}
+
+/* ------------------------------------------------------------------ Knöpfe */
+
+.knopf {
+  font: inherit;
+  font-weight: 600;
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border: 2px solid var(--tinte);
+  border-radius: 2px;
+  background: transparent;
+  color: var(--tinte);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.knopf-haupt {
+  background: var(--tinte);
+  color: var(--papier);
+}
+
+.knopf:disabled { opacity: .45; cursor: default; }
+
+.knopf-leise, .knopf-entfernen {
+  font: inherit;
+  min-height: 2.75rem;
+  padding: 0 .5rem;
+  border: 0;
+  background: none;
+  color: var(--tinte);
+  text-decoration: underline;
+  text-underline-offset: .18em;
+  cursor: pointer;
+}
+
+.knopf-entfernen { color: var(--rot-text); }
+
+.knopf-klein {
+  font: inherit;
+  font-size: .875rem;
+  padding: .2rem .55rem;
+  min-height: 2.25rem;
+  border: 1px solid var(--tinte-leise);
+  border-radius: 2px;
+  background: var(--flaeche);
+  color: var(--tinte);
+  cursor: pointer;
+}
+
+.knoepfe {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  margin: .75rem 0 0;
+}
+
+/* ------------------------------------------------------------------ Meldungen */
+
+.meldung {
+  margin: 1.25rem 0 0;
+  padding: .8rem 1rem;
+  border-left: 5px solid var(--tinte);
+  background: var(--flaeche);
+}
+
+.meldung.ok { border-left-color: var(--rasen); }
+.meldung.fehler { border-left-color: var(--rot); }
+.meldung p { margin: 0; }
+.meldung .knoepfe { margin-top: .6rem; }
+
+/* ------------------------------------------------------------------ Start */
+
+.start-schritte {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+.start-schritte li { margin-bottom: .35rem; }
+
+.oder {
+  margin-top: 2rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--linie);
+}
+
+/* ------------------------------------------------------------------ Datei und Läufe */
+
+.diff, .ganze-datei {
+  margin: 0;
+  padding: .75rem 0;
+  overflow-x: auto;
+  font: .85rem/1.45 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  background: var(--flaeche);
+  border: 1px solid var(--linie);
+}
+
+.diff span, .ganze-datei span { display: block; padding: 0 .75rem; white-space: pre; }
+.diff .plus { background: color-mix(in srgb, var(--rasen) 16%, transparent); }
+.diff .minus { background: color-mix(in srgb, var(--rot) 13%, transparent); text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--rot) 60%, transparent); }
+.diff .luecke { color: var(--tinte-leise); }
+
+.laeufe {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--linie);
+}
+
+.laeufe li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: .75rem;
+  padding: .6rem 0;
+  border-bottom: 1px solid var(--linie);
+}
+
+.lauf-stand { font-weight: 650; min-width: 9rem; }
+.lauf-stand.ok { color: var(--rasen); }
+.lauf-stand.fehler { color: var(--rot-text); }
+.lauf-zeit { color: var(--tinte-leise); font-variant-numeric: tabular-nums; }
+
+/* ------------------------------------------------------------------ Anzeigetafel */
+
+.tafel {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 10;
+  background: var(--tafel);
+  color: var(--tafel-text);
+  padding: .7rem max(1.25rem, env(safe-area-inset-right)) calc(.7rem + env(safe-area-inset-bottom)) max(1.25rem, env(safe-area-inset-left));
+}
+
+.tafel :focus-visible { outline-color: var(--gelb); }
+
+.tafel-innen {
+  max-width: 52rem;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: .5rem 1rem;
+}
+
+.tafel-stand {
+  flex: 1;
+  min-width: 0;
+}
+
+#tafel-text {
+  display: block;
+  font: 700 1.65rem/1.05 var(--din);
+}
+
+#tafel-lauf {
+  display: block;
+  font-size: .85rem;
+  opacity: .85;
+}
+
+#tafel-lauf a { color: inherit; }
+
+.tafel-karten { display: flex; gap: .25rem; }
+
+.karte {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  min-height: 2.75rem;
+  padding: 0 .45rem;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: 700 1.55rem/1 var(--din-zahl);
+  cursor: pointer;
+}
+
+.karte-form {
+  width: .9rem;
+  height: 1.25rem;
+  border-radius: 2px;
+  transform: rotate(-9deg);
+  outline: 1px solid color-mix(in srgb, var(--tafel-text) 35%, transparent);
+}
+
+.karte.gelb .karte-form { background: var(--gelb); }
+.karte.rot .karte-form { background: var(--rot); }
+
+.knopf-tafel {
+  font: inherit;
+  font-weight: 700;
+  min-height: 2.75rem;
+  padding: 0 1.3rem;
+  border: 2px solid var(--tafel-text);
+  border-radius: 2px;
+  background: var(--tafel-text);
+  color: var(--tafel);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.knopf-tafel:disabled { opacity: .4; cursor: default; }
+
+.tafel-liste {
+  max-width: 52rem;
+  max-height: 42vh;
+  margin: 0 auto .7rem;
+  overflow: auto;
+  border-bottom: 1px solid color-mix(in srgb, var(--tafel-text) 30%, transparent);
+}
+
+.tafel-liste ul { list-style: none; margin: 0; padding: 0 0 .5rem; }
+
+.tafel-liste li {
+  display: flex;
+  align-items: flex-start;
+  gap: .6rem;
+  padding: .45rem 0;
+}
+
+.tafel-liste .karte-form { flex: none; margin-top: .2rem; }
+.tafel-liste li.gelb .karte-form { background: var(--gelb); }
+.tafel-liste li.rot .karte-form { background: var(--rot); }
+.tafel-liste li > span:nth-child(2) { flex: 1; }
+
+.tafel-liste button {
+  font: inherit;
+  font-size: .875rem;
+  border: 1px solid currentColor;
+  border-radius: 2px;
+  background: none;
+  color: inherit;
+  min-height: 2.25rem;
+  padding: 0 .6rem;
+  cursor: pointer;
+}
+
+.markiert { background: var(--markiert); }
+
+.fuss {
+  margin-top: 3rem;
+  font-size: .8rem;
+  color: var(--tinte-leise);
+}
+
+@media (max-width: 34rem) {
+  .kopf h1 { font-size: 2.3rem; }
+  .sport-kopf h3 { font-size: 1.75rem; }
+  .tafel-innen { flex-wrap: wrap; }
+  .tafel-stand { flex-basis: 100%; }
+  .knopf-tafel { margin-left: auto; }
+  .knopf { padding: 0 .8rem; }
+  .eintrag-knoepfe .knopf-leise, .eintrag-knoepfe .knopf-entfernen { padding: 0 .35rem; }
+}
+
+.auswahl-paar {
+  display: grid;
+  gap: .5rem;
+  flex: 1;
+  min-width: 0;
+}
+</style>
+</head>
+<body>
+<div class="seite">
+  <header class="kopf">
+    <h1>Sportkalender</h1>
+    <p class="kopf-stand" id="kopf-stand">Einstellungen</p>
+    <nav class="reiter" id="reiter" aria-label="Bereiche" hidden>
+      <a href="#sportarten">Sportarten</a>
+      <a href="#allgemein">Allgemein</a>
+      <a href="#kalender">Eigene Kalender</a>
+      <a href="#datei">Datei</a>
+      <a href="#verbindung">Verbindung</a>
+    </nav>
+  </header>
+
+  <div id="meldung" class="meldung" role="status" hidden></div>
+
+  <main id="inhalt">
+    <section id="start" class="bereich" aria-labelledby="start-titel"></section>
+    <section id="sportarten" class="bereich" aria-labelledby="sportarten-titel" hidden></section>
+    <section id="allgemein" class="bereich" aria-labelledby="allgemein-titel" hidden></section>
+    <section id="kalender" class="bereich" aria-labelledby="kalender-titel" hidden></section>
+    <section id="datei" class="bereich" aria-labelledby="datei-titel" hidden></section>
+    <section id="verbindung" class="bereich" aria-labelledby="verbindung-titel" hidden></section>
+  </main>
+
+  <p class="fuss">Sportkalender 1.4.0. Die Seite spricht nur mit api.github.com; dein Token bleibt in diesem Browser.</p>
+</div>
+
+<footer class="tafel" id="tafel" hidden>
+  <div class="tafel-liste" id="tafel-liste" hidden></div>
+  <div class="tafel-innen">
+    <div class="tafel-stand">
+      <strong id="tafel-text" aria-live="polite">Alles gespeichert</strong>
+      <span id="tafel-lauf"></span>
+    </div>
+    <div class="tafel-karten">
+      <button type="button" class="karte gelb" id="karte-gelb" aria-expanded="false" hidden><span class="karte-form" aria-hidden="true"></span><span class="karte-zahl"></span></button>
+      <button type="button" class="karte rot" id="karte-rot" aria-expanded="false" hidden><span class="karte-form" aria-hidden="true"></span><span class="karte-zahl"></span></button>
+    </div>
+    <button type="button" class="knopf-tafel" id="speichern">Speichern</button>
+  </div>
+</footer>
+
+<script type="application/json" id="sk-daten">{"version":"1.4.0","standard":{"kalender_name":"Sport","icloud":true,"icloud_url":"https://caldav.icloud.com/","ics_datei":"sportkalender.ics","tage_voraus":120,"tage_zurueck":3,"zeitzone":"Europe/Berlin","titel":"{emoji} {name}","ergebnisse":"aus","erinnerung_minuten":0,"thesportsdb_schluessel":"123","cache_stunden":12.0,"tv":true,"tv_programm":"https://epgshare01.online/epgshare01/epg_ripper_DE1.xml.gz"},"einstellungen_reihenfolge":["kalender_name","tage_voraus","tage_zurueck","erinnerung_minuten","ergebnisse","titel","zeitzone","ics_datei","icloud","tv"],"einstellungen_erweitert":["tv_programm","thesportsdb_schluessel","cache_stunden","icloud_url"],"beispiele":{"tv_programm":"aus","cache_stunden":12},"kommentare":{"kalender_name":"Name des iCloud-Kalenders (wird angelegt, falls es ihn nicht gibt)","tage_voraus":"so weit in die Zukunft werden Termine eingetragen","tage_zurueck":"kürzlich gespielte Spiele werden noch aktualisiert","erinnerung_minuten":"Erinnerung vor Spielbeginn, 0 = keine","ergebnisse":"aus | beschreibung | titel  (Endstand nach dem Spiel – Spoiler!)","titel":"möglich: {emoji} {name} {heim} {gast} {wettbewerb} {runde} {tv}","ics_datei":"zusätzlich als Datei speichern ('' = nicht speichern)","icloud":"false = nur die .ics-Datei schreiben","tv":"Sender in die Beschreibung, z. B. „📺 Sky Sport – Sky Sport Bundesliga 4“","tv_programm":"Standard: freies deutsches TV-Programm; „aus“ = nur US-Sender","thesportsdb_schluessel":"eigener Premium-Schlüssel macht Handball/Darts schneller","cache_stunden":"so lange werden TheSportsDB-Antworten zwischengespeichert","icloud_url":"nur iCloud; anderer Server: Umgebungsvariable SPORTKALENDER_CALDAV_URL"},"feldnamen":{"kalender_name":"Kalendername","tage_voraus":"Tage im Voraus","tage_zurueck":"Tage zurück","erinnerung_minuten":"Erinnerung","ergebnisse":"Endstände","titel":"Titel","zeitzone":"Zeitzone","ics_datei":"Datei","icloud":"In iCloud eintragen","icloud_url":"iCloud-Adresse","tv":"Sender eintragen","tv_programm":"TV-Programm","thesportsdb_schluessel":"TheSportsDB-Schlüssel","cache_stunden":"Zwischenspeicher","dauer_minuten":"Dauer"},"ergebnisse":["aus","beschreibung","titel"],"titel_felder":["emoji","name","heim","gast","wettbewerb","runde","tv"],"titel_beispiele":{"fussball":{"emoji":"⚽","name":"VfB Stuttgart – SC Freiburg","heim":"VfB Stuttgart","gast":"SC Freiburg","wettbewerb":"Bundesliga","runde":"16. Spieltag","tv":"Sky Sport Bundesliga 4","ergebnis":"2:1"},"handball":{"emoji":"🤾","name":"Deutschland – Tunesien","heim":"Deutschland","gast":"Tunesien","wettbewerb":"Handball-WM","runde":"Vorrunde","tv":"Das Erste","ergebnis":"34:27"},"american_football":{"emoji":"🏈","name":"Buffalo Bills – New England Patriots","heim":"Buffalo Bills","gast":"New England Patriots","wettbewerb":"NFL","runde":"Woche 17","tv":"USA: CBS","ergebnis":"27:20"},"darts":{"emoji":"🎯","name":"Luke Littler – Gian van Veen","heim":"Luke Littler","gast":"Gian van Veen","wettbewerb":"WM","runde":"3. Runde","tv":"SPORT1","ergebnis":"4:2"},"formel1":{"emoji":"🏎️","name":"Großer Preis von Australien – Rennen","heim":"","gast":"","wettbewerb":"Formel 1","runde":"Lauf 1","tv":"Sky Sport F1","ergebnis":""}},"sportarten":[{"schluessel":"fussball","anzeigename":"Fußball","emoji":"⚽","dauer_minuten":110,"team_suche":["Bundesliga","2. Bundesliga","DFB-Pokal","Champions League","Europa League","Conference League"],"ohne_vorbereitung":false,"aliase":["fußball","football","soccer"],"hinweis":[],"wettbewerbe":[{"name":"Bundesliga","aliase":["1. Bundesliga","Fußball-Bundesliga","BL"],"nur":true},{"name":"2. Bundesliga","aliase":["2. Liga","Zweite Bundesliga"],"nur":true},{"name":"3. Liga","aliase":["Dritte Liga"],"nur":true},{"name":"DFB-Pokal","aliase":["Pokal","German Cup"],"nur":true},{"name":"Champions League","aliase":["CL","UEFA Champions League","Königsklasse"],"nur":true},{"name":"Europa League","aliase":["EL","UEFA Europa League"],"nur":true},{"name":"Conference League","aliase":["ECL","UEFA Conference League"],"nur":true},{"name":"Premier League","aliase":["EPL","englische Liga"],"nur":true},{"name":"FA Cup","aliase":[],"nur":true},{"name":"La Liga","aliase":["LaLiga","Primera Division","spanische Liga"],"nur":true},{"name":"Serie A","aliase":["italienische Liga"],"nur":true},{"name":"Ligue 1","aliase":["französische Liga"],"nur":true},{"name":"Eredivisie","aliase":[],"nur":true},{"name":"MLS","aliase":[],"nur":true},{"name":"WM","aliase":["Weltmeisterschaft","FIFA WM","World Cup","Fußball-WM"],"nur":true},{"name":"WM-Qualifikation","aliase":["WM Quali","WM-Quali"],"nur":true},{"name":"EM","aliase":["Europameisterschaft","EURO","Fußball-EM"],"nur":true},{"name":"EM-Qualifikation","aliase":["EM Quali","EM-Quali"],"nur":true},{"name":"Nations League","aliase":["UEFA Nations League"],"nur":true},{"name":"Länderspiele","aliase":["Freundschaftsspiele","Testspiele Nationalteams"],"nur":true},{"name":"Club-WM","aliase":["Klub-WM","Club World Cup"],"nur":true},{"name":"Testspiele","aliase":["Vereins-Testspiele","Club Friendlies"],"nur":true}]},{"schluessel":"american_football","anzeigename":"American Football","emoji":"🏈","dauer_minuten":210,"team_suche":["NFL"],"ohne_vorbereitung":true,"aliase":["nfl","american football","americanfootball","football usa"],"hinweis":[],"wettbewerbe":[{"name":"NFL","aliase":[],"nur":true},{"name":"NFL Playoffs","aliase":["Playoffs"],"nur":true},{"name":"Super Bowl","aliase":[],"nur":true},{"name":"College Football","aliase":["NCAA Football"],"nur":true}]},{"schluessel":"handball","anzeigename":"Handball","emoji":"🤾","dauer_minuten":100,"team_suche":["Handball-Bundesliga"],"ohne_vorbereitung":false,"aliase":[],"hinweis":[],"wettbewerbe":[{"name":"Handball-Bundesliga","aliase":["HBL","Bundesliga","1. Bundesliga","Daikin HBL","Opel HBL","German Handball-Bundesliga"],"nur":true},{"name":"EHF Champions League","aliase":["Champions League","CL"],"nur":true},{"name":"EHF European League","aliase":["European League","EHF-Pokal","EHF Cup"],"nur":true},{"name":"Handball-WM","aliase":["WM","Weltmeisterschaft","World Championship","Männer-WM"],"nur":true},{"name":"Handball-EM","aliase":["EM","Europameisterschaft","EHF EURO","Männer-EM"],"nur":true},{"name":"Frauen-WM","aliase":["Handball-WM Frauen","WM Frauen"],"nur":true},{"name":"Dänische Liga","aliase":["Handboldligaen"],"nur":true},{"name":"Französische Liga","aliase":["LNH","Starligue"],"nur":true}]},{"schluessel":"darts","anzeigename":"Darts","emoji":"🎯","dauer_minuten":null,"team_suche":[],"ohne_vorbereitung":false,"aliase":[],"hinweis":["Bei der WM kommt jede Partie einzeln mit Uhrzeit, sobald sie angesetzt ist; mit \"nur:\" bloß","die Spiele bestimmter Länder oder Spieler. Die anderen Turniere stehen als Turniertage drin."],"wettbewerbe":[{"name":"PDC","aliase":["alle","PDC Darts","PDC Tour","alles"],"nur":false},{"name":"WM","aliase":["Weltmeisterschaft","PDC WM","Darts-WM","World Championship","World Darts Championship"],"nur":true},{"name":"Premier League","aliase":["Premier League Darts"],"nur":false},{"name":"World Matchplay","aliase":["Matchplay"],"nur":false},{"name":"World Grand Prix","aliase":["Grand Prix"],"nur":false},{"name":"Grand Slam","aliase":["Grand Slam of Darts"],"nur":false},{"name":"European Championship","aliase":["EM","Europameisterschaft"],"nur":false},{"name":"Players Championship Finals","aliase":[],"nur":false},{"name":"UK Open","aliase":[],"nur":false},{"name":"World Masters","aliase":["Masters"],"nur":false},{"name":"World Series","aliase":["World Series of Darts"],"nur":false},{"name":"European Tour","aliase":["Euro Tour"],"nur":false},{"name":"Players Championship","aliase":["Pro Tour"],"nur":false}]},{"schluessel":"basketball","anzeigename":"Basketball","emoji":"🏀","dauer_minuten":150,"team_suche":["NBA"],"ohne_vorbereitung":true,"aliase":[],"hinweis":[],"wettbewerbe":[{"name":"NBA","aliase":[],"nur":true},{"name":"NBA Playoffs","aliase":["Playoffs"],"nur":true},{"name":"WNBA","aliase":[],"nur":true}]},{"schluessel":"eishockey","anzeigename":"Eishockey","emoji":"🏒","dauer_minuten":150,"team_suche":["NHL"],"ohne_vorbereitung":true,"aliase":["ice hockey","hockey","nhl"],"hinweis":[],"wettbewerbe":[{"name":"NHL","aliase":[],"nur":true},{"name":"NHL Playoffs","aliase":["Playoffs","Stanley Cup Playoffs"],"nur":true}]},{"schluessel":"baseball","anzeigename":"Baseball","emoji":"⚾","dauer_minuten":180,"team_suche":["MLB"],"ohne_vorbereitung":true,"aliase":[],"hinweis":[],"wettbewerbe":[{"name":"MLB","aliase":[],"nur":true},{"name":"MLB Playoffs","aliase":["Playoffs","World Series"],"nur":true}]},{"schluessel":"formel1","anzeigename":"Formel 1","emoji":"🏎️","dauer_minuten":120,"team_suche":[],"ohne_vorbereitung":false,"aliase":["formel 1","formel_1","f1","formula 1","formula1"],"hinweis":[],"wettbewerbe":[{"name":"Formel 1","aliase":["F1","Formula 1","Formel-1-WM","alle"],"nur":false}]}],"laender":[["Deutschland",["Germany","GER","DEU"]],["Österreich",["Austria","AUT"]],["Schweiz",["Switzerland","SUI","CHE"]],["Frankreich",["France","FRA"]],["Spanien",["Spain","ESP"]],["Portugal",["POR","PRT"]],["Italien",["Italy","ITA"]],["Niederlande",["Netherlands","Holland","NED","NLD"]],["Belgien",["Belgium","BEL"]],["Luxemburg",["Luxembourg","LUX"]],["Dänemark",["Denmark","DEN","DNK"]],["Schweden",["Sweden","SWE"]],["Norwegen",["Norway","NOR"]],["Finnland",["Finland","FIN"]],["Island",["Iceland","ISL"]],["Färöer",["Faroe Islands","Färöer-Inseln","Färöer Inseln","Faroe","FRO"]],["Grönland",["Greenland","GRL"]],["England",["ENG"]],["Schottland",["Scotland","SCO"]],["Wales",["WAL"]],["Nordirland",["Northern Ireland","NIR"]],["Irland",["Ireland","Republic of Ireland","Republik Irland","IRL"]],["Großbritannien",["Great Britain","United Kingdom","Vereinigtes Königreich","GBR"]],["Polen",["Poland","POL"]],["Tschechien",["Czechia","Czech Republic","Tschechische Republik","CZE"]],["Slowakei",["Slovakia","SVK"]],["Ungarn",["Hungary","HUN"]],["Slowenien",["Slovenia","SVN","SLO"]],["Kroatien",["Croatia","CRO","HRV"]],["Serbien",["Serbia","SRB"]],["Montenegro",["MNE"]],["Bosnien-Herzegowina",["Bosnien und Herzegowina","Bosnia and Herzegovina","Bosnia-Herzegovina","Bosnia","BIH"]],["Nordmazedonien",["North Macedonia","Mazedonien","Macedonia","MKD"]],["Albanien",["Albania","ALB"]],["Kosovo",["KOS"]],["Griechenland",["Greece","GRE"]],["Bulgarien",["Bulgaria","BUL"]],["Rumänien",["Romania","ROU"]],["Moldau",["Moldova","Moldawien","MDA"]],["Ukraine",["UKR"]],["Belarus",["Weißrussland","BLR"]],["Russland",["Russia","RUS"]],["Litauen",["Lithuania","LTU"]],["Lettland",["Latvia","LVA"]],["Estland",["Estonia","EST"]],["Türkei",["Turkey","Türkiye","TUR"]],["Zypern",["Cyprus","CYP"]],["Malta",["MLT"]],["Israel",["ISR"]],["Georgien",["Georgia","GEO"]],["Armenien",["Armenia","ARM"]],["Aserbaidschan",["Azerbaijan","AZE"]],["Kasachstan",["Kazakhstan","KAZ"]],["Andorra",["AND"]],["San Marino",["SMR"]],["Liechtenstein",["LIE"]],["Gibraltar",["GIB"]],["Monaco",["MON"]],["Isle of Man",["Insel Man","IOM"]],["Jersey",["JER"]],["Guernsey",["GUE"]],["Ägypten",["Egypt","EGY"]],["Tunesien",["Tunisia","TUN"]],["Algerien",["Algeria","ALG"]],["Marokko",["Morocco","MAR"]],["Libyen",["Libya","LBY"]],["Kap Verde",["Cape Verde","Cabo Verde","Kapverden","CPV"]],["Senegal",["SEN"]],["Nigeria",["NGA"]],["Ghana",["GHA"]],["Kamerun",["Cameroon","CMR"]],["Elfenbeinküste",["Ivory Coast","Côte d'Ivoire","Cote d'Ivoire","CIV"]],["Mali",["MLI"]],["Burkina Faso",["BFA"]],["Guinea",["GUI","GIN"]],["Äquatorialguinea",["Equatorial Guinea","EQG"]],["Angola",["ANG","AGO"]],["DR Kongo",["DR Congo","Congo DR","Demokratische Republik Kongo","COD"]],["Kongo",["Congo","CGO"]],["Gabun",["Gabon","GAB"]],["Sambia",["Zambia","ZAM"]],["Simbabwe",["Zimbabwe","ZIM"]],["Südafrika",["South Africa","RSA","ZAF"]],["Kenia",["Kenya","KEN"]],["Äthiopien",["Ethiopia","ETH"]],["Uganda",["UGA"]],["Tansania",["Tanzania","TAN"]],["Mosambik",["Mozambique","MOZ"]],["Benin",["BEN"]],["Mauretanien",["Mauritania","MTN"]],["Komoren",["Comoros","COM"]],["Sudan",["SDN"]],["Südsudan",["South Sudan","SSD"]],["Namibia",["NAM"]],["Botswana",["BOT"]],["Ruanda",["Rwanda","RWA"]],["Burundi",["BDI"]],["Madagaskar",["Madagascar","MAD"]],["Malawi",["MWI"]],["Sierra Leone",["SLE"]],["Liberia",["LBR"]],["Togo",["TOG"]],["Niger",["NIG"]],["Tschad",["Chad","CHA"]],["Gambia",["GAM"]],["Guinea-Bissau",["GNB"]],["Mauritius",["MRI"]],["Eswatini",["Swasiland","Swaziland","SWZ"]],["Lesotho",["LES"]],["Zentralafrikanische Republik",["Central African Republic","CTA"]],["Japan",["JPN"]],["Südkorea",["South Korea","Korea Republic","Republic of Korea","Korea","KOR"]],["Nordkorea",["North Korea","Korea DPR","PRK"]],["China",["China PR","VR China","CHN"]],["Hongkong",["Hong Kong","HKG"]],["Taiwan",["Chinese Taipei","TPE"]],["Indien",["India","IND"]],["Iran",["IR Iran","IRN"]],["Irak",["Iraq","IRQ"]],["Saudi-Arabien",["Saudi Arabia","KSA","SAU"]],["Katar",["Qatar","QAT"]],["Kuwait",["KUW","KWT"]],["Bahrain",["BRN","BHR"]],["Vereinigte Arabische Emirate",["United Arab Emirates","UAE","VAE"]],["Oman",["OMA"]],["Jordanien",["Jordan","JOR"]],["Libanon",["Lebanon","LBN"]],["Syrien",["Syria","SYR"]],["Usbekistan",["Uzbekistan","UZB"]],["Thailand",["THA"]],["Vietnam",["VIE"]],["Indonesien",["Indonesia","IDN"]],["Malaysia",["MAS"]],["Singapur",["Singapore","SGP"]],["Philippinen",["Philippines","PHI"]],["Kambodscha",["Cambodia","CAM"]],["Myanmar",["MYA"]],["Mongolei",["Mongolia","MGL"]],["Nepal",["NEP"]],["Pakistan",["PAK"]],["Bangladesch",["Bangladesh","BAN"]],["Sri Lanka",["SRI"]],["Afghanistan",["AFG"]],["Kirgisistan",["Kyrgyzstan","Kyrgyz Republic","KGZ"]],["Tadschikistan",["Tajikistan","TJK"]],["Turkmenistan",["TKM"]],["Jemen",["Yemen","YEM"]],["Palästina",["Palestine","PLE"]],["Macau",["Macao","MAC"]],["Australien",["Australia","AUS"]],["Neuseeland",["New Zealand","NZL"]],["Fidschi",["Fiji","FIJ"]],["Papua-Neuguinea",["Papua New Guinea","PNG"]],["Neukaledonien",["New Caledonia","NCL"]],["Tahiti",["TAH"]],["Salomonen",["Solomon Islands","SOL"]],["USA",["United States","United States of America","Vereinigte Staaten","US"]],["Kanada",["Canada","CAN"]],["Mexiko",["Mexico","MEX"]],["Costa Rica",["CRC"]],["Panama",["PAN"]],["Honduras",["HON"]],["El Salvador",["SLV"]],["Guatemala",["GUA"]],["Jamaika",["Jamaica","JAM"]],["Haiti",["HAI"]],["Curaçao",["Curacao","CUW"]],["Trinidad und Tobago",["Trinidad and Tobago","TRI"]],["Kuba",["Cuba","CUB"]],["Nicaragua",["NCA"]],["Belize",["BLZ"]],["Barbados",["BRB"]],["Bahamas",["BAH"]],["Bermuda",["BER"]],["Guyana",["GUY"]],["Suriname",["SUR"]],["Aruba",["ARU"]],["Puerto Rico",["PUR"]],["Dominikanische Republik",["Dominican Republic","DOM"]],["Brasilien",["Brazil","BRA"]],["Argentinien",["Argentina","ARG"]],["Uruguay",["URU"]],["Chile",["CHI"]],["Kolumbien",["Colombia","COL"]],["Peru",["PER"]],["Ecuador",["ECU"]],["Paraguay",["PAR"]],["Bolivien",["Bolivia","BOL"]],["Venezuela",["VEN"]]],"zusatzwoerter":["basketball","damen","eishockey","football","frauen","fussball","handball","herren","hockey","ladies","men","mens","national","nationalmannschaft","nationalteam","soccer","team","w","women","womens"],"sessions":["Training","Sprint-Qualifying","Sprint","Qualifying","Rennen"],"standard_sessions":["Sprint-Qualifying","Sprint","Qualifying","Rennen"],"session_namen":{"training":"training","trainings":"training","freies training":"training","practice":"training","fp":"training","1 training":"training","2 training":"training","3 training":"training","sprint qualifying":"sprint-qualifying","sprint quali":"sprint-qualifying","sprintqualifying":"sprint-qualifying","sprint shootout":"sprint-qualifying","sprint":"sprint","qualifying":"qualifying","quali":"qualifying","qualifikation":"qualifying","rennen":"rennen","race":"rennen","grand prix":"rennen","gp":"rennen"}}</script>
+<script>/*! js-yaml 4.3.3 | (c) 2011-2015 Vitaly Puzrin | MIT-Lizenz | https://github.com/nodeca/js-yaml */
+!function(e,t){"object"==typeof exports&&"undefined"!=typeof module?t(exports):"function"==typeof define&&define.amd?define(["exports"],t):t((e="undefined"!=typeof globalThis?globalThis:e||self).jsyaml={})}(this,function(e){"use strict";function t(e){return e&&e.__esModule&&Object.prototype.hasOwnProperty.call(e,"default")?e.default:e}var n,r,i,o,a,l,u,c,s,p,f,d,h,g,m,y,v,b,A,k,w,x,C,S,I,T,O,j,M,F,E,N,L,_,D,U,q,Y,K,R,H,B,P,W,$={},G={},Z={};function V(){if(n)return Z;function e(t){return(e="function"==typeof Symbol&&"symbol"==typeof Symbol.iterator?function(e){return typeof e}:function(e){return e&&"function"==typeof Symbol&&e.constructor===Symbol&&e!==Symbol.prototype?"symbol":typeof e})(t)}function t(e){return null==e}return n=1,Z.isNothing=t,Z.isObject=function(t){return"object"===e(t)&&null!==t},Z.toArray=function(e){return Array.isArray(e)?e:t(e)?[]:[e]},Z.repeat=function(e,t){for(var n="",r=0;r<t;r+=1)n+=e;return n},Z.isNegativeZero=function(e){return 0===e&&Number.NEGATIVE_INFINITY===1/e},Z.extend=function(e,t){if(t)for(var n=Object.keys(t),r=0,i=n.length;r<i;r+=1){var o=n[r];e[o]=t[o]}return e},Z}function J(){if(i)return r;function e(e,t){var n="",r=e.reason||"(unknown reason)";return e.mark?(e.mark.name&&(n+='in "'+e.mark.name+'" '),n+="("+(e.mark.line+1)+":"+(e.mark.column+1)+")",!t&&e.mark.snippet&&(n+="\n\n"+e.mark.snippet),r+" "+n):r}function t(t,n){Error.call(this),this.name="YAMLException",this.reason=t,this.mark=n,this.message=e(this,!1),Error.captureStackTrace?Error.captureStackTrace(this,this.constructor):this.stack=(new Error).stack||""}return i=1,t.prototype=Object.create(Error.prototype),t.prototype.constructor=t,t.prototype.toString=function(t){return this.name+": "+e(this,t)},r=t}function z(){if(u)return l;u=1;var e=J(),t=["kind","multi","resolve","construct","instanceOf","predicate","represent","representName","defaultStyle","styleAliases"],n=["scalar","sequence","mapping"];return l=function(r,i){var o,a;if(i=i||{},Object.keys(i).forEach(function(n){if(-1===t.indexOf(n))throw new e('Unknown option "'+n+'" is met in definition of "'+r+'" YAML type.')}),this.options=i,this.tag=r,this.kind=i.kind||null,this.resolve=i.resolve||function(){return!0},this.construct=i.construct||function(e){return e},this.instanceOf=i.instanceOf||null,this.predicate=i.predicate||null,this.represent=i.represent||null,this.representName=i.representName||null,this.defaultStyle=i.defaultStyle||null,this.multi=i.multi||!1,this.styleAliases=(o=i.styleAliases||null,a={},null!==o&&Object.keys(o).forEach(function(e){o[e].forEach(function(t){a[String(t)]=e})}),a),-1===n.indexOf(this.kind))throw new e('Unknown kind "'+this.kind+'" is specified for "'+r+'" YAML type.')}}function Q(){if(s)return c;s=1;var e=J(),t=z();function n(e,t){var n=[];return e[t].forEach(function(e){var t=n.length;n.forEach(function(n,r){n.tag===e.tag&&n.kind===e.kind&&n.multi===e.multi&&(t=r)}),n[t]=e}),n}function r(e){return this.extend(e)}return r.prototype.extend=function(i){var o=[],a=[];if(i instanceof t)a.push(i);else if(Array.isArray(i))a=a.concat(i);else{if(!i||!Array.isArray(i.implicit)&&!Array.isArray(i.explicit))throw new e("Schema.extend argument should be a Type, [ Type ], or a schema definition ({ implicit: [...], explicit: [...] })");i.implicit&&(o=o.concat(i.implicit)),i.explicit&&(a=a.concat(i.explicit))}o.forEach(function(n){if(!(n instanceof t))throw new e("Specified list of YAML types (or a single Type object) contains a non-Type object.");if(n.loadKind&&"scalar"!==n.loadKind)throw new e("There is a non-scalar type in the implicit list of a schema. Implicit resolving of such types is not supported.");if(n.multi)throw new e("There is a multi type in the implicit list of a schema. Multi tags can only be listed as explicit.")}),a.forEach(function(n){if(!(n instanceof t))throw new e("Specified list of YAML types (or a single Type object) contains a non-Type object.")});var l=Object.create(r.prototype);return l.implicit=(this.implicit||[]).concat(o),l.explicit=(this.explicit||[]).concat(a),l.compiledImplicit=n(l,"implicit"),l.compiledExplicit=n(l,"explicit"),l.compiledTypeMap=function(){var e={scalar:{},sequence:{},mapping:{},fallback:{},multi:{scalar:[],sequence:[],mapping:[],fallback:[]}};function t(t){t.multi?(e.multi[t.kind].push(t),e.multi.fallback.push(t)):e[t.kind][t.tag]=e.fallback[t.tag]=t}for(var n=0,r=arguments.length;n<r;n+=1)arguments[n].forEach(t);return e}(l.compiledImplicit,l.compiledExplicit),l},c=r}function X(){if(f)return p;f=1;var e=z();return p=new e("tag:yaml.org,2002:str",{kind:"scalar",construct:function(e){return null!==e?e:""}})}function ee(){if(h)return d;h=1;var e=z();return d=new e("tag:yaml.org,2002:seq",{kind:"sequence",construct:function(e){return null!==e?e:[]}})}function te(){if(m)return g;m=1;var e=z();return g=new e("tag:yaml.org,2002:map",{kind:"mapping",construct:function(e){return null!==e?e:{}}})}function ne(){if(v)return y;v=1;var e=Q();return y=new e({explicit:[X(),ee(),te()]})}function re(){if(A)return b;A=1;var e=z();return b=new e("tag:yaml.org,2002:null",{kind:"scalar",resolve:function(e){if(null===e)return!0;var t=e.length;return 1===t&&"~"===e||4===t&&("null"===e||"Null"===e||"NULL"===e)},construct:function(){return null},predicate:function(e){return null===e},represent:{canonical:function(){return"~"},lowercase:function(){return"null"},uppercase:function(){return"NULL"},camelcase:function(){return"Null"},empty:function(){return""}},defaultStyle:"lowercase"})}function ie(){if(w)return k;w=1;var e=z();return k=new e("tag:yaml.org,2002:bool",{kind:"scalar",resolve:function(e){if(null===e)return!1;var t=e.length;return 4===t&&("true"===e||"True"===e||"TRUE"===e)||5===t&&("false"===e||"False"===e||"FALSE"===e)},construct:function(e){return"true"===e||"True"===e||"TRUE"===e},predicate:function(e){return"[object Boolean]"===Object.prototype.toString.call(e)},represent:{lowercase:function(e){return e?"true":"false"},uppercase:function(e){return e?"TRUE":"FALSE"},camelcase:function(e){return e?"True":"False"}},defaultStyle:"lowercase"})}function oe(){if(C)return x;C=1;var e=V(),t=z();function n(e){return e>=48&&e<=57||e>=65&&e<=70||e>=97&&e<=102}function r(e){return e>=48&&e<=55}function i(e){return e>=48&&e<=57}function o(e){var t=e,n=1,r=t[0];if("-"!==r&&"+"!==r||("-"===r&&(n=-1),r=(t=t.slice(1))[0]),"0"===t)return 0;if("0"===r){if("b"===t[1])return n*parseInt(t.slice(2),2);if("x"===t[1])return n*parseInt(t.slice(2),16);if("o"===t[1])return n*parseInt(t.slice(2),8)}return n*parseInt(t,10)}return x=new t("tag:yaml.org,2002:int",{kind:"scalar",resolve:function(e){if(null===e)return!1;var t=e.length,a=0,l=!1;if(!t)return!1;var u=e[a];if("-"!==u&&"+"!==u||(u=e[++a]),"0"===u){if(a+1===t)return!0;if("b"===(u=e[++a])){for(a++;a<t;a++){if("0"!==(u=e[a])&&"1"!==u)return!1;l=!0}return l&&isFinite(o(e))}if("x"===u){for(a++;a<t;a++){if(!n(e.charCodeAt(a)))return!1;l=!0}return l&&isFinite(o(e))}if("o"===u){for(a++;a<t;a++){if(!r(e.charCodeAt(a)))return!1;l=!0}return l&&isFinite(o(e))}}for(;a<t;a++){if(!i(e.charCodeAt(a)))return!1;l=!0}return!!l&&isFinite(o(e))},construct:function(e){return o(e)},predicate:function(t){return"[object Number]"===Object.prototype.toString.call(t)&&t%1==0&&!e.isNegativeZero(t)},represent:{binary:function(e){return e>=0?"0b"+e.toString(2):"-0b"+e.toString(2).slice(1)},octal:function(e){return e>=0?"0o"+e.toString(8):"-0o"+e.toString(8).slice(1)},decimal:function(e){return e.toString(10)},hexadecimal:function(e){return e>=0?"0x"+e.toString(16).toUpperCase():"-0x"+e.toString(16).toUpperCase().slice(1)}},defaultStyle:"decimal",styleAliases:{binary:[2,"bin"],octal:[8,"oct"],decimal:[10,"dec"],hexadecimal:[16,"hex"]}})}function ae(){if(I)return S;I=1;var e=V(),t=z(),n=new RegExp("^(?:[-+]?(?:[0-9]+)(?:\\.[0-9]*)?(?:[eE][-+]?[0-9]+)?|\\.[0-9]+(?:[eE][-+]?[0-9]+)?|[-+]?\\.(?:inf|Inf|INF)|\\.(?:nan|NaN|NAN))$"),r=new RegExp("^(?:[-+]?\\.(?:inf|Inf|INF)|\\.(?:nan|NaN|NAN))$");var i=/^[-+]?[0-9]+e/;return S=new t("tag:yaml.org,2002:float",{kind:"scalar",resolve:function(e){return null!==e&&(!!n.test(e)&&(!!isFinite(parseFloat(e,10))||r.test(e)))},construct:function(e){var t=e.toLowerCase(),n="-"===t[0]?-1:1;return"+-".indexOf(t[0])>=0&&(t=t.slice(1)),".inf"===t?1===n?Number.POSITIVE_INFINITY:Number.NEGATIVE_INFINITY:".nan"===t?NaN:n*parseFloat(t,10)},predicate:function(t){return"[object Number]"===Object.prototype.toString.call(t)&&(t%1!=0||e.isNegativeZero(t))},represent:function(t,n){if(isNaN(t))switch(n){case"lowercase":return".nan";case"uppercase":return".NAN";case"camelcase":return".NaN"}else if(Number.POSITIVE_INFINITY===t)switch(n){case"lowercase":return".inf";case"uppercase":return".INF";case"camelcase":return".Inf"}else if(Number.NEGATIVE_INFINITY===t)switch(n){case"lowercase":return"-.inf";case"uppercase":return"-.INF";case"camelcase":return"-.Inf"}else if(e.isNegativeZero(t))return"-0.0";var r=t.toString(10);return i.test(r)?r.replace("e",".e"):r},defaultStyle:"lowercase"})}function le(){return O?T:(O=1,T=ne().extend({implicit:[re(),ie(),oe(),ae()]}))}function ue(){return M?j:(M=1,j=le())}function ce(){if(E)return F;E=1;var e=z(),t=new RegExp("^([0-9][0-9][0-9][0-9])-([0-9][0-9])-([0-9][0-9])$"),n=new RegExp("^([0-9][0-9][0-9][0-9])-([0-9][0-9]?)-([0-9][0-9]?)(?:[Tt]|[ \\t]+)([0-9][0-9]?):([0-9][0-9]):([0-9][0-9])(?:\\.([0-9]*))?(?:[ \\t]*(Z|([-+])([0-9][0-9]?)(?::([0-9][0-9]))?))?$");return F=new e("tag:yaml.org,2002:timestamp",{kind:"scalar",resolve:function(e){return null!==e&&(null!==t.exec(e)||null!==n.exec(e))},construct:function(e){var r=0,i=null,o=t.exec(e);if(null===o&&(o=n.exec(e)),null===o)throw new Error("Date resolve error");var a=+o[1],l=+o[2]-1,u=+o[3];if(!o[4])return new Date(Date.UTC(a,l,u));var c=+o[4],s=+o[5],p=+o[6];if(o[7]){for(r=o[7].slice(0,3);r.length<3;)r+="0";r=+r}o[9]&&(i=6e4*(60*+o[10]+ +(o[11]||0)),"-"===o[9]&&(i=-i));var f=new Date(Date.UTC(a,l,u,c,s,p,r));return i&&f.setTime(f.getTime()-i),f},instanceOf:Date,represent:function(e){return e.toISOString()}})}function se(){if(L)return N;L=1;var e=z();return N=new e("tag:yaml.org,2002:merge",{kind:"scalar",resolve:function(e){return"<<"===e||null===e}})}function pe(){if(D)return _;D=1;var e=z(),t="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=\n\r";return _=new e("tag:yaml.org,2002:binary",{kind:"scalar",resolve:function(e){if(null===e)return!1;for(var n=0,r=e.length,i=t,o=0;o<r;o++){var a=i.indexOf(e.charAt(o));if(!(a>64)){if(a<0)return!1;n+=6}}return n%8==0},construct:function(e){for(var n=e.replace(/[\r\n=]/g,""),r=n.length,i=t,o=0,a=[],l=0;l<r;l++)l%4==0&&l&&(a.push(o>>16&255),a.push(o>>8&255),a.push(255&o)),o=o<<6|i.indexOf(n.charAt(l));var u=r%4*6;return 0===u?(a.push(o>>16&255),a.push(o>>8&255),a.push(255&o)):18===u?(a.push(o>>10&255),a.push(o>>2&255)):12===u&&a.push(o>>4&255),new Uint8Array(a)},predicate:function(e){return"[object Uint8Array]"===Object.prototype.toString.call(e)},represent:function(e){for(var n="",r=0,i=e.length,o=t,a=0;a<i;a++)a%3==0&&a&&(n+=o[r>>18&63],n+=o[r>>12&63],n+=o[r>>6&63],n+=o[63&r]),r=(r<<8)+e[a];var l=i%3;return 0===l?(n+=o[r>>18&63],n+=o[r>>12&63],n+=o[r>>6&63],n+=o[63&r]):2===l?(n+=o[r>>10&63],n+=o[r>>4&63],n+=o[r<<2&63],n+=o[64]):1===l&&(n+=o[r>>2&63],n+=o[r<<4&63],n+=o[64],n+=o[64]),n}})}function fe(){if(q)return U;q=1;var e=z(),t=Object.prototype.hasOwnProperty,n=Object.prototype.toString;return U=new e("tag:yaml.org,2002:omap",{kind:"sequence",resolve:function(e){if(null===e)return!0;for(var r={},i=e,o=0,a=i.length;o<a;o+=1){var l=i[o],u=!1;if("[object Object]"!==n.call(l))return!1;var c=void 0;for(c in l)if(t.call(l,c)){if(u)return!1;u=!0}if(!u)return!1;if(t.call(r,c))return!1;Object.defineProperty(r,c,{value:!0})}return!0},construct:function(e){return null!==e?e:[]}})}function de(){if(K)return Y;K=1;var e=z(),t=Object.prototype.toString;return Y=new e("tag:yaml.org,2002:pairs",{kind:"sequence",resolve:function(e){if(null===e)return!0;for(var n=e,r=new Array(n.length),i=0,o=n.length;i<o;i+=1){var a=n[i];if("[object Object]"!==t.call(a))return!1;var l=Object.keys(a);if(1!==l.length)return!1;r[i]=[l[0],a[l[0]]]}return!0},construct:function(e){if(null===e)return[];for(var t=e,n=new Array(t.length),r=0,i=t.length;r<i;r+=1){var o=t[r],a=Object.keys(o);n[r]=[a[0],o[a[0]]]}return n}})}function he(){if(H)return R;H=1;var e=z(),t=Object.prototype.hasOwnProperty;return R=new e("tag:yaml.org,2002:set",{kind:"mapping",resolve:function(e){if(null===e)return!0;var n=e;for(var r in n)if(t.call(n,r)&&null!==n[r])return!1;return!0},construct:function(e){return null!==e?e:{}}})}function ge(){return P?B:(P=1,B=ue().extend({implicit:[ce(),se()],explicit:[pe(),fe(),de(),he()]}))}function me(){if(W)return G;function e(t){return(e="function"==typeof Symbol&&"symbol"==typeof Symbol.iterator?function(e){return typeof e}:function(e){return e&&"function"==typeof Symbol&&e.constructor===Symbol&&e!==Symbol.prototype?"symbol":typeof e})(t)}W=1;var t=V(),n=J(),r=function(){if(a)return o;a=1;var e=V();function t(e,t,n,r,i){var o="",a="",l=Math.floor(i/2)-1;return r-t>l&&(t=r-l+(o=" ... ").length),n-r>l&&(n=r+l-(a=" ...").length),{str:o+e.slice(t,n).replace(/\t/g,"→")+a,pos:r-t+o.length}}function n(t,n){return e.repeat(" ",n-t.length)+t}return o=function(r,i){if(i=Object.create(i||null),!r.buffer)return null;i.maxLength||(i.maxLength=79),"number"!=typeof i.indent&&(i.indent=1),"number"!=typeof i.linesBefore&&(i.linesBefore=3),"number"!=typeof i.linesAfter&&(i.linesAfter=2);for(var o,a=/\r?\n|\r|\0/g,l=[0],u=[],c=-1;o=a.exec(r.buffer);)u.push(o.index),l.push(o.index+o[0].length),r.position<=o.index&&c<0&&(c=l.length-2);c<0&&(c=l.length-1);for(var s="",p=Math.min(r.line+i.linesAfter,u.length).toString().length,f=i.maxLength-(i.indent+p+3),d=1;d<=i.linesBefore&&!(c-d<0);d++){var h=t(r.buffer,l[c-d],u[c-d],r.position-(l[c]-l[c-d]),f);s=e.repeat(" ",i.indent)+n((r.line-d+1).toString(),p)+" | "+h.str+"\n"+s}var g=t(r.buffer,l[c],u[c],r.position,f);s+=e.repeat(" ",i.indent)+n((r.line+1).toString(),p)+" | "+g.str+"\n",s+=e.repeat("-",i.indent+p+3+g.pos)+"^\n";for(var m=1;m<=i.linesAfter&&!(c+m>=u.length);m++){var y=t(r.buffer,l[c+m],u[c+m],r.position-(l[c]-l[c+m]),f);s+=e.repeat(" ",i.indent)+n((r.line+m+1).toString(),p)+" | "+y.str+"\n"}return s.replace(/\n$/,"")}}(),i=ge(),l=Object.prototype.hasOwnProperty,u=/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F-\x84\x86-\x9F\uFFFE\uFFFF]|[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?:[^\uD800-\uDBFF]|^)[\uDC00-\uDFFF]/,c=/[\x85\u2028\u2029]/,s=/[,\[\]{}]/,p=/^(?:!|!!|![0-9A-Za-z-]+!)$/,f=/^(?:!|[^,\[\]{}])(?:%[0-9a-f]{2}|[0-9a-z\-#;/?:@&=+$,_.!~*'()\[\]])*$/i;function d(e){return Object.prototype.toString.call(e)}function h(e){return 10===e||13===e}function g(e){return 9===e||32===e}function m(e){return 9===e||32===e||10===e||13===e}function y(e){return 44===e||91===e||93===e||123===e||125===e}function v(e){if(e>=48&&e<=57)return e-48;var t=32|e;return t>=97&&t<=102?t-97+10:-1}function b(e){return 120===e?2:117===e?4:85===e?8:0}function A(e){return e>=48&&e<=57?e-48:-1}function k(e){switch(e){case 48:return"\0";case 97:return"";case 98:return"\b";case 116:case 9:return"\t";case 110:return"\n";case 118:return"\v";case 102:return"\f";case 114:return"\r";case 101:return"";case 32:return" ";case 34:return'"';case 47:return"/";case 92:return"\\";case 78:return"";case 95:return" ";case 76:return"\u2028";case 80:return"\u2029";default:return""}}function w(e){return e<=65535?String.fromCharCode(e):String.fromCharCode(55296+(e-65536>>10),56320+(e-65536&1023))}function x(e,t,n){"__proto__"===t?Object.defineProperty(e,t,{configurable:!0,enumerable:!0,writable:!0,value:n}):e[t]=n}for(var C=new Array(256),S=new Array(256),I=0;I<256;I++)C[I]=k(I)?1:0,S[I]=k(I);function T(e,t){this.input=e,this.filename=t.filename||null,this.schema=t.schema||i,this.onWarning=t.onWarning||null,this.legacy=t.legacy||!1,this.json=t.json||!1,this.listener=t.listener||null,this.maxDepth="number"==typeof t.maxDepth?t.maxDepth:100,this.maxTotalMergeKeys="number"==typeof t.maxTotalMergeKeys?t.maxTotalMergeKeys:1e4,this.implicitTypes=this.schema.compiledImplicit,this.typeMap=this.schema.compiledTypeMap,this.length=e.length,this.position=0,this.line=0,this.lineStart=0,this.lineIndent=0,this.depth=0,this.totalMergeKeys=0,this.firstTabInLine=-1,this.documents=[],this.anchorMapTransactions=[]}function O(e,t){var i={name:e.filename,buffer:e.input.slice(0,-1),position:e.position,line:e.line,column:e.position-e.lineStart};return i.snippet=r(i),new n(t,i)}function j(e,t){throw O(e,t)}function M(e,t){e.onWarning&&e.onWarning.call(null,O(e,t))}function F(e,t,n){var r=e.anchorMapTransactions;if(0!==r.length){var i=r[r.length-1];l.call(i,t)||(i[t]={existed:l.call(e.anchorMap,t),value:e.anchorMap[t]})}e.anchorMap[t]=n}function E(e){return{position:e.position,line:e.line,lineStart:e.lineStart,lineIndent:e.lineIndent,firstTabInLine:e.firstTabInLine,tag:e.tag,anchor:e.anchor,kind:e.kind,result:e.result}}function N(e,t){e.position=t.position,e.line=t.line,e.lineStart=t.lineStart,e.lineIndent=t.lineIndent,e.firstTabInLine=t.firstTabInLine,e.tag=t.tag,e.anchor=t.anchor,e.kind=t.kind,e.result=t.result}var L={YAML:function(e,t,n){null!==e.version&&j(e,"duplication of %YAML directive"),1!==n.length&&j(e,"YAML directive accepts exactly one argument");var r=/^([0-9]+)\.([0-9]+)$/.exec(n[0]);null===r&&j(e,"ill-formed argument of the YAML directive");var i=parseInt(r[1],10),o=parseInt(r[2],10);1!==i&&j(e,"unacceptable YAML version of the document"),e.version=n[0],e.checkLineBreaks=o<2,1!==o&&2!==o&&M(e,"unsupported YAML version of the document")},TAG:function(e,t,n){var r;2!==n.length&&j(e,"TAG directive accepts exactly two arguments");var i=n[0];r=n[1],p.test(i)||j(e,"ill-formed tag handle (first argument) of the TAG directive"),l.call(e.tagMap,i)&&j(e,'there is a previously declared suffix for "'+i+'" tag handle'),f.test(r)||j(e,"ill-formed tag prefix (second argument) of the TAG directive");try{r=decodeURIComponent(r)}catch(t){j(e,"tag prefix is malformed: "+r)}e.tagMap[i]=r}};function _(e,t,n,r){if(t<n){var i=e.input.slice(t,n);if(r)for(var o=0,a=i.length;o<a;o+=1){var l=i.charCodeAt(o);9===l||l>=32&&l<=1114111||j(e,"expected valid JSON character")}else u.test(i)&&j(e,"the stream contains non-printable characters");e.result+=i}}function D(e){e.totalMergeKeys++,-1!==e.maxTotalMergeKeys&&e.totalMergeKeys>e.maxTotalMergeKeys&&j(e,"merge keys exceeded maxTotalMergeKeys ("+e.maxTotalMergeKeys+")")}function U(e,n,r,i){t.isObject(r)||j(e,"cannot merge mappings; the provided source object is unacceptable"),D(e);for(var o=Object.keys(r),a=0,u=o.length;a<u;a+=1){var c=o[a];D(e),l.call(n,c)||(x(n,c,r[c]),i[c]=!0)}}function q(t,n,r,i,o,a,u,c,s){var p=function(t){if(Array.isArray(t)){for(var n="",r=0;r<t.length;r++){if(20===r||256===n.length)return n+"...";var i=t[r];if(Array.isArray(i))return null;r>0&&(n+=",");var o=256-n.length;if(null==i)i="";else if("object"===e(i)){var a=d(i);"[object Object]"===a?i="[object Object]":"[object Uint8Array]"===a&&(i="[Binary]")}var l=String(i);if(l.length>o)return n+l.slice(0,o)+"...";n+=l}return n}if("object"===e(t)&&null!==t){var u=d(t);if("[object Object]"===u)return"[object Object]";if("[object Uint8Array]"===u)return null}return String(t)}(o);if(null===p&&j(t,Array.isArray(o)?"nested arrays are not supported inside keys":"binary keys are not supported"),o=p,null===n&&(n={}),"tag:yaml.org,2002:merge"===i)if(Array.isArray(a)){a.length>100&&j(t,"abnormal merge sequence size");for(var f=0,h=a.length;f<h;f+=1)U(t,n,a[f],r)}else U(t,n,a,r);else t.json||l.call(r,o)||!l.call(n,o)||(t.line=u||t.line,t.lineStart=c||t.lineStart,t.position=s||t.position,j(t,"duplicated mapping key")),x(n,o,a),delete r[o];return n}function Y(e){var t=e.input.charCodeAt(e.position);10===t?e.position++:13===t?(e.position++,10===e.input.charCodeAt(e.position)&&e.position++):j(e,"a line break is expected"),e.line+=1,e.lineStart=e.position,e.firstTabInLine=-1}function K(e,t,n){for(var r=0,i=e.input.charCodeAt(e.position);0!==i;){for(;g(i);)9===i&&-1===e.firstTabInLine&&(e.firstTabInLine=e.position),i=e.input.charCodeAt(++e.position);if(t&&35===i)do{i=e.input.charCodeAt(++e.position)}while(10!==i&&13!==i&&0!==i);if(!h(i))break;for(Y(e),i=e.input.charCodeAt(e.position),r++,e.lineIndent=0;32===i;)e.lineIndent++,i=e.input.charCodeAt(++e.position)}return-1!==n&&0!==r&&e.lineIndent<n&&M(e,"deficient indentation"),r}function R(e){var t=e.position,n=e.input.charCodeAt(t);return!(45!==n&&46!==n||n!==e.input.charCodeAt(t+1)||n!==e.input.charCodeAt(t+2)||(t+=3,0!==(n=e.input.charCodeAt(t))&&!m(n)))}function H(e,n){1===n?e.result+=" ":n>1&&(e.result+=t.repeat("\n",n-1))}function B(e,t){var n=e.tag,r=e.anchor,i=[],o=!1;if(-1!==e.firstTabInLine)return!1;null!==e.anchor&&F(e,e.anchor,i);for(var a=e.input.charCodeAt(e.position);0!==a&&(-1!==e.firstTabInLine&&(e.position=e.firstTabInLine,j(e,"tab characters must not be used in indentation")),45===a);){if(!m(e.input.charCodeAt(e.position+1)))break;if(o=!0,e.position++,K(e,!0,-1)&&e.lineIndent<=t)i.push(null),a=e.input.charCodeAt(e.position);else{var l=e.line;if(Q(e,t,3,!1,!0),i.push(e.result),K(e,!0,-1),a=e.input.charCodeAt(e.position),(e.line===l||e.lineIndent>t)&&0!==a)j(e,"bad indentation of a sequence entry");else if(e.lineIndent<t)break}}return!!o&&(e.tag=n,e.anchor=r,e.kind="sequence",e.result=i,!0)}function P(e,t,n){var r,i,o,a,l=e.tag,u=e.anchor,c={},s=Object.create(null),p=null,f=null,d=null,h=!1,y=!1;if(-1!==e.firstTabInLine)return!1;null!==e.anchor&&F(e,e.anchor,c);for(var v=e.input.charCodeAt(e.position);0!==v;){h||-1===e.firstTabInLine||(e.position=e.firstTabInLine,j(e,"tab characters must not be used in indentation"));var b=e.input.charCodeAt(e.position+1),A=e.line;if(63!==v&&58!==v||!m(b)){if(i=e.line,o=e.lineStart,a=e.position,!Q(e,n,2,!1,!0))break;if(e.line===A){for(v=e.input.charCodeAt(e.position);g(v);)v=e.input.charCodeAt(++e.position);if(58===v)m(v=e.input.charCodeAt(++e.position))||j(e,"a whitespace character is expected after the key-value separator within a block mapping"),h&&(q(e,c,s,p,f,null,i,o,a),p=f=d=null),y=!0,h=!1,r=!1,p=e.tag,f=e.result;else{if(!y)return e.tag=l,e.anchor=u,!0;j(e,"can not read an implicit mapping pair; a colon is missed")}}else{if(!y)return e.tag=l,e.anchor=u,!0;j(e,"can not read a block mapping entry; a multiline key may not be an implicit key")}}else 63===v?(h&&(q(e,c,s,p,f,null,i,o,a),p=f=d=null),y=!0,h=!0,r=!0):h?(h=!1,r=!0):j(e,"incomplete explicit mapping pair; a key node is missed; or followed by a non-tabulated empty line"),e.position+=1,v=b;if((e.line===A||e.lineIndent>t)&&(h&&(i=e.line,o=e.lineStart,a=e.position),Q(e,t,4,!0,r)&&(h?f=e.result:d=e.result),h||(q(e,c,s,p,f,d,i,o,a),p=f=d=null),K(e,!0,-1),v=e.input.charCodeAt(e.position)),(e.line===A||e.lineIndent>t)&&0!==v)j(e,"bad indentation of a mapping entry");else if(e.lineIndent<t)break}return h&&q(e,c,s,p,f,null,i,o,a),y&&(e.tag=l,e.anchor=u,e.kind="mapping",e.result=c),y}function $(e){var t,n,r=!1,i=!1,o=e.input.charCodeAt(e.position);if(33!==o)return!1;null!==e.tag&&j(e,"duplication of a tag property"),60===(o=e.input.charCodeAt(++e.position))?(r=!0,o=e.input.charCodeAt(++e.position)):33===o?(i=!0,t="!!",o=e.input.charCodeAt(++e.position)):t="!";var a=e.position;if(r){do{o=e.input.charCodeAt(++e.position)}while(0!==o&&62!==o);e.position<e.length?(n=e.input.slice(a,e.position),o=e.input.charCodeAt(++e.position)):j(e,"unexpected end of the stream within a verbatim tag")}else{for(;0!==o&&!m(o);)33===o&&(i?j(e,"tag suffix cannot contain exclamation marks"):(t=e.input.slice(a-1,e.position+1),p.test(t)||j(e,"named tag handle cannot contain such characters"),i=!0,a=e.position+1)),o=e.input.charCodeAt(++e.position);n=e.input.slice(a,e.position),s.test(n)&&j(e,"tag suffix cannot contain flow indicator characters")}n&&!f.test(n)&&j(e,"tag name cannot contain such characters: "+n);try{n=decodeURIComponent(n)}catch(t){j(e,"tag name is malformed: "+n)}return r?e.tag=n:l.call(e.tagMap,t)?e.tag=e.tagMap[t]+n:"!"===t?e.tag="!"+n:"!!"===t?e.tag="tag:yaml.org,2002:"+n:j(e,'undeclared tag handle "'+t+'"'),!0}function Z(e){var t=e.input.charCodeAt(e.position);if(38!==t)return!1;null!==e.anchor&&j(e,"duplication of an anchor property"),t=e.input.charCodeAt(++e.position);for(var n=e.position;0!==t&&!m(t)&&!y(t);)t=e.input.charCodeAt(++e.position);return e.position===n&&j(e,"name of an anchor node must contain at least one character"),e.anchor=e.input.slice(n,e.position),!0}function z(e,t,n,r){var i=E(e);return function(e){e.anchorMapTransactions.push(Object.create(null))}(e),N(e,t),e.tag=null,e.anchor=null,e.kind=null,e.result=null,P(e,n,r)&&"mapping"===e.kind?(function(e){var t=e.anchorMapTransactions.pop(),n=e.anchorMapTransactions;if(0!==n.length)for(var r=n[n.length-1],i=Object.keys(t),o=0,a=i.length;o<a;o+=1){var u=i[o];l.call(r,u)||(r[u]=t[u])}}(e),!0):(function(e){for(var t=e.anchorMapTransactions.pop(),n=Object.keys(t),r=n.length-1;r>=0;r-=1){var i=t[n[r]];i.existed?e.anchorMap[n[r]]=i.value:delete e.anchorMap[n[r]]}}(e),N(e,i),!1)}function Q(e,n,r,i,o){var a,u,c,s,p,f=1,d=!1,k=!1,x=null;e.depth>=e.maxDepth&&j(e,"nesting exceeded maxDepth ("+e.maxDepth+")"),e.depth+=1,null!==e.listener&&e.listener("open",e),e.tag=null,e.anchor=null,e.kind=null,e.result=null;var I=a=u=4===r||3===r;if(i&&K(e,!0,-1)&&(d=!0,e.lineIndent>n?f=1:e.lineIndent===n?f=0:e.lineIndent<n&&(f=-1)),1===f)for(;;){var T=e.input.charCodeAt(e.position),O=E(e);if(d&&(33===T&&null!==e.tag||38===T&&null!==e.anchor))break;if(!$(e)&&!Z(e))break;null===x&&(x=O),K(e,!0,-1)?(d=!0,u=I,e.lineIndent>n?f=1:e.lineIndent===n?f=0:e.lineIndent<n&&(f=-1)):u=!1}if(u&&(u=d||o),1===f||4===r)if(s=1===r||2===r?n:n+1,p=e.position-e.lineStart,1===f)if(u&&(B(e,p)||P(e,p,s))||function(e,t){var n,r,i,o,a,l,u,c,s,p,f,d=!0,h=e.tag,g=e.anchor,y=Object.create(null),v=e.input.charCodeAt(e.position);if(91===v)a=93,c=!1,o=[];else{if(123!==v)return!1;a=125,c=!0,o={}}for(null!==e.anchor&&F(e,e.anchor,o),v=e.input.charCodeAt(++e.position);0!==v;){if(K(e,!0,t),(v=e.input.charCodeAt(e.position))===a)return e.position++,e.tag=h,e.anchor=g,e.kind=c?"mapping":"sequence",e.result=o,!0;d?44===v&&j(e,"expected the node content, but found ','"):j(e,"missed comma between flow collection entries"),f=null,l=u=!1,63===v&&m(e.input.charCodeAt(e.position+1))&&(l=u=!0,e.position++,K(e,!0,t)),n=e.line,r=e.lineStart,i=e.position,Q(e,t,1,!1,!0),p=e.tag,s=e.result,K(e,!0,t),v=e.input.charCodeAt(e.position),!u&&e.line!==n||58!==v||(l=!0,v=e.input.charCodeAt(++e.position),K(e,!0,t),Q(e,t,1,!1,!0),f=e.result),c?q(e,o,y,p,s,f,n,r,i):l?o.push(q(e,null,y,p,s,f,n,r,i)):o.push(s),K(e,!0,t),44===(v=e.input.charCodeAt(e.position))?(d=!0,v=e.input.charCodeAt(++e.position)):d=!1}j(e,"unexpected end of the stream within a flow collection")}(e,s))k=!0;else{var M=e.input.charCodeAt(e.position);null!==x&&I&&!u&&124!==M&&62!==M&&z(e,x,x.position-x.lineStart,s)||a&&function(e,n){var r,i,o=1,a=!1,l=!1,u=n,c=0,s=!1,p=e.input.charCodeAt(e.position);if(124===p)r=!1;else{if(62!==p)return!1;r=!0}for(e.kind="scalar",e.result="";0!==p;)if(43===(p=e.input.charCodeAt(++e.position))||45===p)1===o?o=43===p?3:2:j(e,"repeat of a chomping mode identifier");else{if(!((i=A(p))>=0))break;0===i?j(e,"bad explicit indentation width of a block scalar; it cannot be less than one"):l?j(e,"repeat of an indentation width identifier"):(u=n+i-1,l=!0)}if(g(p)){do{p=e.input.charCodeAt(++e.position)}while(g(p));if(35===p)do{p=e.input.charCodeAt(++e.position)}while(!h(p)&&0!==p)}for(;0!==p;){for(Y(e),e.lineIndent=0,p=e.input.charCodeAt(e.position);(!l||e.lineIndent<u)&&32===p;)e.lineIndent++,p=e.input.charCodeAt(++e.position);if(!l&&e.lineIndent>u&&(u=e.lineIndent),h(p))c++;else{if(l||0!==u||j(e,"missing indentation for block scalar"),e.lineIndent<u){3===o?e.result+=t.repeat("\n",a?1+c:c):1===o&&a&&(e.result+="\n");break}r?g(p)?(s=!0,e.result+=t.repeat("\n",a?1+c:c)):s?(s=!1,e.result+=t.repeat("\n",c+1)):0===c?a&&(e.result+=" "):e.result+=t.repeat("\n",c):e.result+=t.repeat("\n",a?1+c:c),a=!0,l=!0,c=0;for(var f=e.position;!h(p)&&0!==p;)p=e.input.charCodeAt(++e.position);_(e,f,e.position,!1)}}return!0}(e,s)||function(e,t){var n,r,i=e.input.charCodeAt(e.position);if(39!==i)return!1;for(e.kind="scalar",e.result="",e.position++,n=r=e.position;0!==(i=e.input.charCodeAt(e.position));)if(39===i){if(_(e,n,e.position,!0),39!==(i=e.input.charCodeAt(++e.position)))return!0;n=e.position,e.position++,r=e.position}else h(i)?(_(e,n,r,!0),H(e,K(e,!1,t)),n=r=e.position):e.position===e.lineStart&&R(e)?j(e,"unexpected end of the document within a single quoted scalar"):(e.position++,g(i)||(r=e.position));j(e,"unexpected end of the stream within a single quoted scalar")}(e,s)||function(e,t){var n,r,i,o=e.input.charCodeAt(e.position);if(34!==o)return!1;for(e.kind="scalar",e.result="",e.position++,n=r=e.position;0!==(o=e.input.charCodeAt(e.position));){if(34===o)return _(e,n,e.position,!0),e.position++,!0;if(92===o){if(_(e,n,e.position,!0),h(o=e.input.charCodeAt(++e.position)))K(e,!1,t);else if(o<256&&C[o])e.result+=S[o],e.position++;else if((i=b(o))>0){for(var a=i,l=0;a>0;a--)(i=v(o=e.input.charCodeAt(++e.position)))>=0?l=(l<<4)+i:j(e,"expected hexadecimal character");e.result+=w(l),e.position++}else j(e,"unknown escape sequence");n=r=e.position}else h(o)?(_(e,n,r,!0),H(e,K(e,!1,t)),n=r=e.position):e.position===e.lineStart&&R(e)?j(e,"unexpected end of the document within a double quoted scalar"):(e.position++,g(o)||(r=e.position))}j(e,"unexpected end of the stream within a double quoted scalar")}(e,s)?k=!0:!function(e){var t=e.input.charCodeAt(e.position);if(42!==t)return!1;t=e.input.charCodeAt(++e.position);for(var n=e.position;0!==t&&!m(t)&&!y(t);)t=e.input.charCodeAt(++e.position);e.position===n&&j(e,"name of an alias node must contain at least one character");var r=e.input.slice(n,e.position);return l.call(e.anchorMap,r)||j(e,'unidentified alias "'+r+'"'),e.result=e.anchorMap[r],K(e,!0,-1),!0}(e)?function(e,t,n){var r,i,o,a,l,u,c=e.kind,s=e.result,p=e.input.charCodeAt(e.position);if(m(p)||y(p)||35===p||38===p||42===p||33===p||124===p||62===p||39===p||34===p||37===p||64===p||96===p)return!1;if(63===p||45===p){var f=e.input.charCodeAt(e.position+1);if(m(f)||n&&y(f))return!1}for(e.kind="scalar",e.result="",r=i=e.position,o=!1;0!==p;){if(58===p){var d=e.input.charCodeAt(e.position+1);if(m(d)||n&&y(d))break}else if(35===p){if(m(e.input.charCodeAt(e.position-1)))break}else{if(e.position===e.lineStart&&R(e)||n&&y(p))break;if(h(p)){if(a=e.line,l=e.lineStart,u=e.lineIndent,K(e,!1,-1),e.lineIndent>=t){o=!0,p=e.input.charCodeAt(e.position);continue}e.position=i,e.line=a,e.lineStart=l,e.lineIndent=u;break}}o&&(_(e,r,i,!1),H(e,e.line-a),r=i=e.position,o=!1),g(p)||(i=e.position+1),p=e.input.charCodeAt(++e.position)}return _(e,r,i,!1),!!e.result||(e.kind=c,e.result=s,!1)}(e,s,1===r)&&(k=!0,null===e.tag&&(e.tag="?")):(k=!0,null===e.tag&&null===e.anchor||j(e,"alias node should not have any properties")),null!==e.anchor&&F(e,e.anchor,e.result)}else 0===f&&(k=u&&B(e,p));if(null===e.tag)null!==e.anchor&&F(e,e.anchor,e.result);else if("?"===e.tag){null!==e.result&&"scalar"!==e.kind&&j(e,'unacceptable node kind for !<?> tag; it should be "scalar", not "'+e.kind+'"');for(var N=0,L=e.implicitTypes.length;N<L;N+=1)if((c=e.implicitTypes[N]).resolve(e.result)){e.result=c.construct(e.result),e.tag=c.tag,null!==e.anchor&&F(e,e.anchor,e.result);break}}else if("!"!==e.tag){if(l.call(e.typeMap[e.kind||"fallback"],e.tag))c=e.typeMap[e.kind||"fallback"][e.tag];else{c=null;for(var D=e.typeMap.multi[e.kind||"fallback"],U=0,W=D.length;U<W;U+=1)if(e.tag.slice(0,D[U].tag.length)===D[U].tag){c=D[U];break}}c||j(e,"unknown tag !<"+e.tag+">"),null!==e.result&&c.kind!==e.kind&&j(e,"unacceptable node kind for !<"+e.tag+'> tag; it should be "'+c.kind+'", not "'+e.kind+'"'),c.resolve(e.result,e.tag)?(e.result=c.construct(e.result,e.tag),null!==e.anchor&&F(e,e.anchor,e.result)):j(e,"cannot resolve a node with !<"+e.tag+"> explicit tag")}return null!==e.listener&&e.listener("close",e),e.depth-=1,null!==e.tag||null!==e.anchor||k}function X(e){var t,n=e.position,r=!1;for(e.version=null,e.checkLineBreaks=e.legacy,e.tagMap=Object.create(null),e.anchorMap=Object.create(null);0!==(t=e.input.charCodeAt(e.position))&&(K(e,!0,-1),t=e.input.charCodeAt(e.position),!(e.lineIndent>0||37!==t));){r=!0,t=e.input.charCodeAt(++e.position);for(var i=e.position;0!==t&&!m(t);)t=e.input.charCodeAt(++e.position);var o=e.input.slice(i,e.position),a=[];for(o.length<1&&j(e,"directive name must not be less than one character in length");0!==t;){for(;g(t);)t=e.input.charCodeAt(++e.position);if(35===t){do{t=e.input.charCodeAt(++e.position)}while(0!==t&&!h(t));break}if(h(t))break;for(i=e.position;0!==t&&!m(t);)t=e.input.charCodeAt(++e.position);a.push(e.input.slice(i,e.position))}0!==t&&Y(e),l.call(L,o)?L[o](e,o,a):M(e,'unknown document directive "'+o+'"')}K(e,!0,-1),0===e.lineIndent&&45===e.input.charCodeAt(e.position)&&45===e.input.charCodeAt(e.position+1)&&45===e.input.charCodeAt(e.position+2)?(e.position+=3,K(e,!0,-1)):r&&j(e,"directives end mark is expected"),Q(e,e.lineIndent-1,4,!1,!0),K(e,!0,-1),e.checkLineBreaks&&c.test(e.input.slice(n,e.position))&&M(e,"non-ASCII line breaks are interpreted as content"),e.documents.push(e.result),e.position===e.lineStart&&R(e)?46===e.input.charCodeAt(e.position)&&(e.position+=3,K(e,!0,-1)):e.position<e.length-1&&j(e,"end of the stream or a document separator is expected")}function ee(e,t){t=t||{},0!==(e=String(e)).length&&(10!==e.charCodeAt(e.length-1)&&13!==e.charCodeAt(e.length-1)&&(e+="\n"),65279===e.charCodeAt(0)&&(e=e.slice(1)));var n=new T(e,t),r=e.indexOf("\0");for(-1!==r&&(n.position=r,j(n,"null byte is not allowed in input")),n.input+="\0";32===n.input.charCodeAt(n.position);)n.lineIndent+=1,n.position+=1;for(;n.position<n.length-1;)X(n);return n.documents}return G.loadAll=function(t,n,r){null!==n&&"object"===e(n)&&void 0===r&&(r=n,n=null);var i=ee(t,r);if("function"!=typeof n)return i;for(var o=0,a=i.length;o<a;o+=1)n(i[o])},G.load=function(e,t){var r=ee(e,t);if(0!==r.length){if(1===r.length)return r[0];throw new n("expected a single document in the stream, but found more")}},G}var ye,ve,be={};function Ae(){if(ye)return be;function e(t){return(e="function"==typeof Symbol&&"symbol"==typeof Symbol.iterator?function(e){return typeof e}:function(e){return e&&"function"==typeof Symbol&&e.constructor===Symbol&&e!==Symbol.prototype?"symbol":typeof e})(t)}ye=1;var t=V(),n=J(),r=ge(),i=Object.prototype.toString,o=Object.prototype.hasOwnProperty,a=65279,l={0:"\\0",7:"\\a",8:"\\b",9:"\\t",10:"\\n",11:"\\v",12:"\\f",13:"\\r",27:"\\e",34:'\\"',92:"\\\\",133:"\\N",160:"\\_",8232:"\\L",8233:"\\P"},u=["y","Y","yes","Yes","YES","on","On","ON","n","N","no","No","NO","off","Off","OFF"],c=/^[-+]?[0-9_]+(?::[0-9_]+)+(?:\.[0-9_]*)?$/;function s(e){var r,i,o=e.toString(16).toUpperCase();if(e<=255)r="x",i=2;else if(e<=65535)r="u",i=4;else{if(!(e<=4294967295))throw new n("code point within a string may not be greater than 0xFFFFFFFF");r="U",i=8}return"\\"+r+t.repeat("0",i-o.length)+o}function p(e){this.schema=e.schema||r,this.indent=Math.max(1,e.indent||2),this.noArrayIndent=e.noArrayIndent||!1,this.skipInvalid=e.skipInvalid||!1,this.flowLevel=t.isNothing(e.flowLevel)?-1:e.flowLevel,this.styleMap=function(e,t){if(null===t)return{};for(var n={},r=Object.keys(t),i=0,a=r.length;i<a;i+=1){var l=r[i],u=String(t[l]);"!!"===l.slice(0,2)&&(l="tag:yaml.org,2002:"+l.slice(2));var c=e.compiledTypeMap.fallback[l];c&&o.call(c.styleAliases,u)&&(u=c.styleAliases[u]),n[l]=u}return n}(this.schema,e.styles||null),this.sortKeys=e.sortKeys||!1,this.lineWidth=e.lineWidth||80,this.noRefs=e.noRefs||!1,this.noCompatMode=e.noCompatMode||!1,this.condenseFlow=e.condenseFlow||!1,this.quotingType='"'===e.quotingType?2:1,this.forceQuotes=e.forceQuotes||!1,this.replacer="function"==typeof e.replacer?e.replacer:null,this.implicitTypes=this.schema.compiledImplicit,this.explicitTypes=this.schema.compiledExplicit,this.tag=null,this.result="",this.duplicates=[],this.usedDuplicates=null}function f(e,n){for(var r=t.repeat(" ",n),i=0,o="",a=e.length;i<a;){var l=void 0,u=e.indexOf("\n",i);-1===u?(l=e.slice(i),i=a):(l=e.slice(i,u+1),i=u+1),l.length&&"\n"!==l&&(o+=r),o+=l}return o}function d(e,n){return"\n"+t.repeat(" ",e.indent*n)}function h(e){return 32===e||9===e}function g(e){return e>=32&&e<=126||e>=161&&e<=55295&&8232!==e&&8233!==e||e>=57344&&e<=65533&&e!==a||e>=65536&&e<=1114111}function m(e){return g(e)&&e!==a&&13!==e&&10!==e}function y(e,t,n){var r=m(e),i=r&&!h(e);return(n?r:r&&44!==e&&91!==e&&93!==e&&123!==e&&125!==e)&&35!==e&&!(58===t&&!i)||m(t)&&!h(t)&&35===e||58===t&&i}function v(e,t){var n,r=e.charCodeAt(t);return r>=55296&&r<=56319&&t+1<e.length&&(n=e.charCodeAt(t+1))>=56320&&n<=57343?1024*(r-55296)+n-56320+65536:r}function b(e){return/^\n* /.test(e)}function A(e,t,n,r,i,o,l,u){var c,s,p=0,f=null,d=!1,m=!1,A=-1!==r,k=-1,w=g(s=v(e,0))&&s!==a&&!h(s)&&45!==s&&63!==s&&58!==s&&44!==s&&91!==s&&93!==s&&123!==s&&125!==s&&35!==s&&38!==s&&42!==s&&33!==s&&124!==s&&61!==s&&62!==s&&39!==s&&34!==s&&37!==s&&64!==s&&96!==s&&function(e){return!h(e)&&58!==e}(v(e,e.length-1));if(t||l)for(c=0;c<e.length;p>=65536?c+=2:c++){if(!g(p=v(e,c)))return 5;w=w&&y(p,f,u),f=p}else{for(c=0;c<e.length;p>=65536?c+=2:c++){if(10===(p=v(e,c)))d=!0,A&&(m=m||c-k-1>r&&" "!==e[k+1],k=c);else if(!g(p))return 5;w=w&&y(p,f,u),f=p}m=m||A&&c-k-1>r&&" "!==e[k+1]}return d||m?n>9&&b(e)?5:l?2===o?5:2:m?4:3:!w||l||i(e)?2===o?5:2:1}function k(e,t,r,i,o){e.dump=function(){if(0===t.length)return 2===e.quotingType?'""':"''";if(!e.noCompatMode&&(-1!==u.indexOf(t)||c.test(t)))return 2===e.quotingType?'"'+t+'"':"'"+t+"'";var a=e.indent*Math.max(1,r),p=-1===e.lineWidth?-1:Math.max(Math.min(e.lineWidth,40),e.lineWidth-a),d=i||e.flowLevel>-1&&r>=e.flowLevel;switch(A(t,d,e.indent,p,function(t){return function(e,t){for(var n=0,r=e.implicitTypes.length;n<r;n+=1)if(e.implicitTypes[n].resolve(t))return!0;return!1}(e,t)},e.quotingType,e.forceQuotes&&!i,o)){case 1:return t;case 2:return"'"+t.replace(/'/g,"''")+"'";case 3:return"|"+w(t,e.indent)+x(f(t,a));case 4:return">"+w(t,e.indent)+x(f(function(e,t){var n,r,i=/(\n+)([^\n]*)/g,o=(l=e.indexOf("\n"),l=-1!==l?l:e.length,i.lastIndex=l,C(e.slice(0,l),t)),a="\n"===e[0]||" "===e[0];var l;for(;r=i.exec(e);){var u=r[1],c=r[2];n=" "===c[0],o+=u+(a||n||""===c?"":"\n")+C(c,t),a=n}return o}(t,p),a));case 5:return'"'+function(e){for(var t="",n=0,r=0;r<e.length;n>=65536?r+=2:r++){n=v(e,r);var i=l[n];!i&&g(n)?(t+=e[r],n>=65536&&(t+=e[r+1])):t+=i||s(n)}return t}(t)+'"';default:throw new n("impossible error: invalid scalar style")}}()}function w(e,t){var n=b(e)?String(t):"",r="\n"===e[e.length-1];return n+(r&&("\n"===e[e.length-2]||"\n"===e)?"+":r?"":"-")+"\n"}function x(e){return"\n"===e[e.length-1]?e.slice(0,-1):e}function C(e,t){if(""===e||" "===e[0])return e;for(var n,r,i=/ [^ ]/g,o=0,a=0,l=0,u="";n=i.exec(e);)(l=n.index)-o>t&&(r=a>o?a:l,u+="\n"+e.slice(o,r),o=r+1),a=l;return u+="\n",e.length-o>t&&a>o?u+=e.slice(o,a)+"\n"+e.slice(a+1):u+=e.slice(o),u.slice(1)}function S(e,t,n,r){for(var i="",o=e.tag,a=0,l=n.length;a<l;a+=1){var u=n[a];e.replacer&&(u=e.replacer.call(n,String(a),u)),(T(e,t+1,u,!0,!0,!1,!0)||void 0===u&&T(e,t+1,null,!0,!0,!1,!0))&&(r&&""===i||(i+=d(e,t)),e.dump&&10===e.dump.charCodeAt(0)?i+="-":i+="- ",i+=e.dump)}e.tag=o,e.dump=i||"[]"}function I(t,r,a){for(var l=a?t.explicitTypes:t.implicitTypes,u=0,c=l.length;u<c;u+=1){var s=l[u];if((s.instanceOf||s.predicate)&&(!s.instanceOf||"object"===e(r)&&r instanceof s.instanceOf)&&(!s.predicate||s.predicate(r))){if(a?s.multi&&s.representName?t.tag=s.representName(r):t.tag=s.tag:t.tag="?",s.represent){var p=t.styleMap[s.tag]||s.defaultStyle,f=void 0;if("[object Function]"===i.call(s.represent))f=s.represent(r,p);else{if(!o.call(s.represent,p))throw new n("!<"+s.tag+'> tag resolver accepts not "'+p+'" style');f=s.represent[p](r,p)}t.dump=f}return!0}}return!1}function T(e,t,r,o,a,l,u){e.tag=null,e.dump=r,I(e,r,!1)||I(e,r,!0);var c=i.call(e.dump),s=o;o&&(o=e.flowLevel<0||e.flowLevel>t);var p,f,h="[object Object]"===c||"[object Array]"===c;if(h&&(f=-1!==(p=e.duplicates.indexOf(r))),(null!==e.tag&&"?"!==e.tag||f||2!==e.indent&&t>0)&&(a=!1),f&&e.usedDuplicates[p])e.dump="*ref_"+p;else{if(h&&f&&!e.usedDuplicates[p]&&(e.usedDuplicates[p]=!0),"[object Object]"===c)o&&0!==Object.keys(e.dump).length?(!function(e,t,r,i){var o="",a=e.tag,l=Object.keys(r);if(!0===e.sortKeys)l.sort();else if("function"==typeof e.sortKeys)l.sort(e.sortKeys);else if(e.sortKeys)throw new n("sortKeys must be a boolean or a function");for(var u=0,c=l.length;u<c;u+=1){var s="";i&&""===o||(s+=d(e,t));var p=l[u],f=r[p];if(e.replacer&&(f=e.replacer.call(r,p,f)),T(e,t+1,p,!0,!0,!0)){var h=null!==e.tag&&"?"!==e.tag||e.dump&&e.dump.length>1024;h&&(e.dump&&10===e.dump.charCodeAt(0)?s+="?":s+="? "),s+=e.dump,h&&(s+=d(e,t)),T(e,t+1,f,!0,h)&&(e.dump&&10===e.dump.charCodeAt(0)?s+=":":s+=": ",o+=s+=e.dump)}}e.tag=a,e.dump=o||"{}"}(e,t,e.dump,a),f&&(e.dump="&ref_"+p+e.dump)):(!function(e,t,n){for(var r="",i=e.tag,o=Object.keys(n),a=0,l=o.length;a<l;a+=1){var u="";""!==r&&(u+=", "),e.condenseFlow&&(u+='"');var c=o[a],s=n[c];e.replacer&&(s=e.replacer.call(n,c,s)),T(e,t,c,!1,!1)&&(e.dump.length>1024&&(u+="? "),u+=e.dump+(e.condenseFlow?'"':"")+":"+(e.condenseFlow?"":" "),T(e,t,s,!1,!1)&&(r+=u+=e.dump))}e.tag=i,e.dump="{"+r+"}"}(e,t,e.dump),f&&(e.dump="&ref_"+p+" "+e.dump));else if("[object Array]"===c)o&&0!==e.dump.length?(e.noArrayIndent&&!u&&t>0?S(e,t-1,e.dump,a):S(e,t,e.dump,a),f&&(e.dump="&ref_"+p+e.dump)):(!function(e,t,n){for(var r="",i=e.tag,o=0,a=n.length;o<a;o+=1){var l=n[o];e.replacer&&(l=e.replacer.call(n,String(o),l)),(T(e,t,l,!1,!1)||void 0===l&&T(e,t,null,!1,!1))&&(""!==r&&(r+=","+(e.condenseFlow?"":" ")),r+=e.dump)}e.tag=i,e.dump="["+r+"]"}(e,t,e.dump),f&&(e.dump="&ref_"+p+" "+e.dump));else{if("[object String]"!==c){if("[object Undefined]"===c)return!1;if(e.skipInvalid)return!1;throw new n("unacceptable kind of an object to dump "+c)}"?"!==e.tag&&k(e,e.dump,t,l,s)}if(null!==e.tag&&"?"!==e.tag){var g=encodeURI("!"===e.tag[0]?e.tag.slice(1):e.tag).replace(/!/g,"%21");g="!"===e.tag[0]?"!"+g:"tag:yaml.org,2002:"===g.slice(0,18)?"!!"+g.slice(18):"!<"+g+">",e.dump=g+" "+e.dump}}return!0}function O(e,t){var n=[],r=[];j(e,n,r);for(var i=r.length,o=0;o<i;o+=1)t.duplicates.push(n[r[o]]);t.usedDuplicates=new Array(i)}function j(t,n,r){if(null!==t&&"object"===e(t)){var i=n.indexOf(t);if(-1!==i)-1===r.indexOf(i)&&r.push(i);else if(n.push(t),Array.isArray(t))for(var o=0,a=t.length;o<a;o+=1)j(t[o],n,r);else for(var l=Object.keys(t),u=0,c=l.length;u<c;u+=1)j(t[l[u]],n,r)}}return be.dump=function(e,t){var n=new p(t=t||{});n.noRefs||O(e,n);var r=e;return n.replacer&&(r=n.replacer.call({"":r},"",r)),T(n,0,r,!0,!0)?n.dump+"\n":""},be}var ke=t(function(){if(ve)return $;ve=1;var e=me(),t=Ae();function n(e,t){return function(){throw new Error("Function yaml."+e+" is removed in js-yaml 4. Use yaml."+t+" instead, which is now safe by default.")}}return $.Type=z(),$.Schema=Q(),$.FAILSAFE_SCHEMA=ne(),$.JSON_SCHEMA=le(),$.CORE_SCHEMA=ue(),$.DEFAULT_SCHEMA=ge(),$.load=e.load,$.loadAll=e.loadAll,$.dump=t.dump,$.YAMLException=J(),$.types={binary:pe(),float:ae(),map:te(),null:re(),pairs:de(),set:he(),timestamp:ce(),bool:ie(),int:oe(),merge:se(),omap:fe(),seq:ee(),str:X()},$.safeLoad=n("safeLoad","load"),$.safeLoadAll=n("safeLoadAll","loadAll"),$.safeDump=n("safeDump","dump"),$}()),we=ke.Type,xe=ke.Schema,Ce=ke.FAILSAFE_SCHEMA,Se=ke.JSON_SCHEMA,Ie=ke.CORE_SCHEMA,Te=ke.DEFAULT_SCHEMA,Oe=ke.load,je=ke.loadAll,Me=ke.dump,Fe=ke.YAMLException,Ee=ke.types,Ne=ke.safeLoad,Le=ke.safeLoadAll,_e=ke.safeDump;e.CORE_SCHEMA=Ie,e.DEFAULT_SCHEMA=Te,e.FAILSAFE_SCHEMA=Ce,e.JSON_SCHEMA=Se,e.Schema=xe,e.Type=we,e.YAMLException=Fe,e.default=ke,e.dump=Me,e.load=Oe,e.loadAll=je,e.safeDump=_e,e.safeLoad=Ne,e.safeLoadAll=Le,e.types=Ee,Object.defineProperty(e,"__esModule",{value:!0})});
+//# sourceMappingURL=js-yaml.min.js.map
+
+/* Sportkalender – Kernlogik der Einstellungs-Website (ohne Oberfläche).
+ *
+ * Liest config.yaml in ein Modell, prüft es mit denselben Regeln wie das Programm (sk/konfig.py)
+ * und schreibt es wieder als kommentierte YAML-Datei. Läuft im Browser und – für die Tests – in Node.
+ * Die Daten (Wettbewerbe, Länder, Standardwerte) kommen aus dem Python-Programm, siehe website/bauen.py.
+ */
+(function (wurzel, fabrik) {
+  if (typeof module === "object" && module.exports) module.exports = fabrik(require("./js-yaml.min.js"));
+  else wurzel.SKLogik = fabrik(wurzel.jsyaml);
+})(typeof globalThis !== "undefined" ? globalThis : this, function (jsyaml) {
+  "use strict";
+
+  let D = null;                       // eingebettete Daten aus Python
+  const SPORT_INDEX = new Map();      // normalisierter Name/Alias → Sportart
+  const LAND_INDEX = new Map();       // normalisierte Schreibweise → deutscher Ländername
+
+  // ------------------------------------------------------------------ Namen
+
+  function normalisieren(text) {
+    return String(text == null ? "" : text).toLowerCase().replace(/ß/g, "ss").normalize("NFKD")
+      .replace(/\p{M}/gu, "").replace(/[^a-z0-9]+/g, " ").trim();
+  }
+
+  function varianten(text) {
+    const s = String(text == null ? "" : text);
+    const aus = s.replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue")
+      .replace(/Ä/g, "Ae").replace(/Ö/g, "Oe").replace(/Ü/g, "Ue");
+    return [...new Set([normalisieren(s), normalisieren(aus)])].filter(Boolean);
+  }
+
+  function init(daten) {
+    D = daten;
+    SPORT_INDEX.clear();
+    LAND_INDEX.clear();
+    for (const s of D.sportarten) {
+      for (const n of [s.schluessel, s.anzeigename, ...s.aliase]) {
+        SPORT_INDEX.set(normalisieren(n).replace(/ /g, "_"), s);
+      }
+    }
+    for (const [deutsch, weitere] of D.laender) {
+      for (const n of [deutsch, ...weitere]) for (const v of varianten(n)) if (!LAND_INDEX.has(v)) LAND_INDEX.set(v, deutsch);
+    }
+  }
+
+  const sportarten = () => D.sportarten;
+  const sportDef = (schluessel) => D.sportarten.find((s) => s.schluessel === schluessel) || null;
+  const sportartFinden = (name) => SPORT_INDEX.get(normalisieren(name).replace(/ /g, "_")) || null;
+
+  function wettbewerbFinden(sportSchluessel, name) {
+    const s = sportDef(sportSchluessel);
+    if (!s) return null;
+    const n = normalisieren(name);
+    return s.wettbewerbe.find((w) => normalisieren(w.name) === n || w.aliase.some((a) => normalisieren(a) === n)) || null;
+  }
+
+  function istRohcode(text) {
+    const t = String(text || "").trim();
+    const i = t.indexOf(":");
+    if (i < 0) return false;
+    const quelle = t.slice(0, i).trim().toLowerCase();
+    const code = t.slice(i + 1).trim();
+    return (quelle === "espn" && code.includes("/")) || ((quelle === "thesportsdb" || quelle === "tsdb") && /^\d+$/.test(code));
+  }
+
+  /** Deutscher Ländername wie sk/laender.land(): ganze Namen, ohne „Handball“, „Women“, „U21“ … */
+  function land(name) {
+    for (const v of varianten(name)) {
+      if (LAND_INDEX.has(v)) return LAND_INDEX.get(v);
+      const kern = v.split(" ").filter((w) => !D.zusatzwoerter.includes(w) && !/^u\d{2}$/.test(w)).join(" ");
+      if (LAND_INDEX.has(kern)) return LAND_INDEX.get(kern);
+    }
+    return null;
+  }
+
+  // Ähnlichkeit für „Meintest du …?“ (wie difflib: Anteil gemeinsamer Zeichen)
+  function aehnlichkeit(a, b) {
+    a = String(a).toLowerCase();
+    b = String(b).toLowerCase();
+    if (!a.length && !b.length) return 1;
+    const m = a.length, n = b.length;
+    let vorher = new Array(n + 1).fill(0);
+    for (let i = 1; i <= m; i++) {
+      const jetzt = new Array(n + 1).fill(0);
+      for (let j = 1; j <= n; j++) jetzt[j] = a[i - 1] === b[j - 1] ? vorher[j - 1] + 1 : Math.max(vorher[j], jetzt[j - 1]);
+      vorher = jetzt;
+    }
+    return (2 * vorher[n]) / (m + n);
+  }
+
+  function aehnlichste(name, kandidaten, grenze = 0.6, anzahl = 1) {
+    return kandidaten.map((k) => [aehnlichkeit(name, k), k]).filter(([w]) => w >= grenze)
+      .sort((x, y) => y[0] - x[0]).slice(0, anzahl).map(([, k]) => k);
+  }
+
+  // ------------------------------------------------------------------ Modell
+
+  function leereEinstellungen() {
+    return { ...D.standard, extra: {} };
+  }
+
+  function leererAbschnitt(schluessel, rohname) {
+    return {
+      schluessel, rohname: rohname || schluessel, eingebaut: !!sportDef(schluessel), aktiv: true,
+      emoji: null, dauer_minuten: null, erinnerung_minuten: null, tage_voraus: null,
+      suche_in: null, ohne_vorbereitung: null, sessions: null,
+      teams: [], wettbewerbe: [], extra: {}, ungueltig: undefined,
+    };
+  }
+
+  const neuesTeam = (name) => ({ name, suche_in: null, emoji: null, erinnerung_minuten: null, dauer_minuten: null, extra: {} });
+  const neuerWettbewerb = (name) => ({ name, nur: [], filter: [], ohne: [], emoji: null, erinnerung_minuten: null, dauer_minuten: null, extra: {} });
+  const neuerKalender = () => ({ name: "", url: "", emoji: null, dauer_minuten: null, erinnerung_minuten: null, tage_voraus: null, filter: [], ohne: [], extra: {} });
+
+  function leeresModell() {
+    return { einstellungen: leereEinstellungen(), abschnitte: [], eigene_kalender: [], extra: {}, lesehinweise: [] };
+  }
+
+  /** Abschnitt einer eingebauten Sportart holen (wird bei Bedarf angelegt). */
+  function abschnitt(modell, schluessel) {
+    let a = modell.abschnitte.find((x) => x.schluessel === schluessel);
+    if (!a) {
+      a = leererAbschnitt(schluessel, schluessel);
+      modell.abschnitte.push(a);
+    }
+    return a;
+  }
+
+  // ------------------------------------------------------------------ Lesen
+
+  function liste(v) {
+    if (v === null || v === undefined) return [];
+    return Array.isArray(v) ? v : [v];
+  }
+
+  const textListe = (v) => liste(v).map((x) => (x === null || x === undefined ? "" : String(x).trim())).filter(Boolean);
+
+  function alsBool(v) {
+    if (typeof v === "boolean") return v;
+    if (typeof v === "string") {
+      const t = v.trim().toLowerCase();
+      if (["true", "yes", "on"].includes(t)) return true;
+      if (["false", "no", "off"].includes(t)) return false;
+    }
+    return v;                                   // ungültig – pruefen() meldet es
+  }
+
+  function nameUndOptionen(roh) {
+    if (roh && typeof roh === "object" && !Array.isArray(roh)) {
+      if ("name" in roh) return [roh.name == null ? "" : String(roh.name).trim(), roh];
+      const schluessel = Object.keys(roh);
+      if (schluessel.length === 1) {
+        const opt = roh[schluessel[0]];
+        return [schluessel[0].trim(), opt && typeof opt === "object" && !Array.isArray(opt) ? opt : {}];
+      }
+      return ["", roh];
+    }
+    return [roh === null || roh === undefined ? "" : String(roh).trim(), {}];
+  }
+
+  function teamLesen(roh, wo, modell) {
+    const [name, opt] = nameUndOptionen(roh);
+    if (!name) {
+      modell.lesehinweise.push(`Ein Team ohne Namen unter ${wo} wurde entfernt – das Programm hat es ohnehin übergangen.`);
+      return null;
+    }
+    const t = neuesTeam(name);
+    for (const [k, v] of Object.entries(opt)) {
+      if (k === "name") continue;
+      else if (k === "suche_in") t.suche_in = textListe(v);
+      else if (k === "emoji") t.emoji = v == null ? null : String(v);
+      else if (k === "erinnerung_minuten" || k === "dauer_minuten") t[k] = v;
+      else if (k === "tv") modell.lesehinweise.push(`Die alte Senderregel bei „${name}“ wird beim Speichern entfernt (Sender kommen automatisch).`);
+      else t.extra[k] = v;
+    }
+    return t;
+  }
+
+  function wettbewerbLesen(roh, wo, modell) {
+    const [name, opt] = nameUndOptionen(roh);
+    if (!name) {
+      modell.lesehinweise.push(`Ein Wettbewerb ohne Namen unter ${wo} wurde entfernt – das Programm hat ihn ohnehin übergangen.`);
+      return null;
+    }
+    const w = neuerWettbewerb(name);
+    for (const [k, v] of Object.entries(opt)) {
+      if (k === "name") continue;
+      else if (k === "nur" || k === "filter" || k === "ohne") w[k] = textListe(v);
+      else if (k === "emoji") w.emoji = v == null ? null : String(v);
+      else if (k === "erinnerung_minuten" || k === "dauer_minuten") w[k] = v;
+      else if (k === "tv") modell.lesehinweise.push(`Die alte Senderregel bei „${name}“ wird beim Speichern entfernt (Sender kommen automatisch).`);
+      else w.extra[k] = v;
+    }
+    return w;
+  }
+
+  function abschnittLesen(rohname, wert, modell) {
+    const def = sportartFinden(rohname);
+    const schluessel = def ? def.schluessel : normalisieren(rohname).replace(/ /g, "_");
+    const a = leererAbschnitt(schluessel, rohname);
+    if (wert === null || wert === undefined) return a;
+    if (typeof wert !== "object" || Array.isArray(wert)) {
+      a.ungueltig = wert;
+      return a;
+    }
+    const wo = def ? def.anzeigename : rohname;
+    for (const [k, v] of Object.entries(wert)) {
+      if (k === "teams") a.teams = liste(v).map((x) => teamLesen(x, `${wo} → Teams`, modell)).filter(Boolean);
+      else if (k === "wettbewerbe") a.wettbewerbe = liste(v).map((x) => wettbewerbLesen(x, `${wo} → Wettbewerbe`, modell)).filter(Boolean);
+      else if (k === "aktiv") a.aktiv = alsBool(v) !== false;
+      else if (k === "emoji") a.emoji = v == null ? null : String(v);
+      else if (k === "dauer_minuten" || k === "erinnerung_minuten" || k === "tage_voraus") a[k] = v;
+      else if (k === "suche_in") a.suche_in = textListe(v);
+      else if (k === "ohne_vorbereitung") a.ohne_vorbereitung = !!alsBool(v);
+      else if (k === "sessions") a.sessions = textListe(v);
+      else if (k === "tv") modell.lesehinweise.push(`Die alte Senderregel bei „${wo}“ wird beim Speichern entfernt (Sender kommen automatisch).`);
+      else a.extra[k] = v;
+    }
+    return a;
+  }
+
+  function kalenderLesen(roh, i, modell) {
+    if (typeof roh === "string") roh = { url: roh };
+    const k = neuerKalender();
+    if (!roh || typeof roh !== "object" || Array.isArray(roh)) {
+      modell.lesehinweise.push(`Der ${i + 1}. eigene Kalender war unlesbar und wurde entfernt.`);
+      return null;
+    }
+    for (const [s, v] of Object.entries(roh)) {
+      if (s === "name" || s === "url") k[s] = v == null ? "" : String(v).trim();
+      else if (s === "emoji") k.emoji = v == null ? null : String(v);
+      else if (s === "dauer_minuten" || s === "erinnerung_minuten" || s === "tage_voraus") k[s] = v;
+      else if (s === "filter" || s === "ohne") k[s] = textListe(v);
+      else if (s === "tv") modell.lesehinweise.push(`Die alte Senderregel beim Kalender „${k.name || k.url}“ wird beim Speichern entfernt.`);
+      else k.extra[s] = v;
+    }
+    return k;
+  }
+
+  function modellAusObjekt(roh) {
+    const modell = leeresModell();
+    if (roh === null || roh === undefined) return modell;
+    if (typeof roh !== "object" || Array.isArray(roh)) throw new Error("Die Einstellungsdatei muss aus Abschnitten bestehen (z. B. „fussball:“).");
+    for (const [k, v] of Object.entries(roh)) {
+      if (k === "einstellungen") {
+        if (v && typeof v === "object" && !Array.isArray(v)) {
+          for (const [s, w] of Object.entries(v)) {
+            if (s in D.standard) {
+              const art = typeof D.standard[s];
+              modell.einstellungen[s] = art === "boolean" ? alsBool(w) : w === null && art === "string" ? "" : w;
+            } else modell.einstellungen.extra[s] = w;
+          }
+        } else if (v !== null && v !== undefined) modell.einstellungen.extra.__ungueltig = v;
+      } else if (k === "eigene_kalender") {
+        modell.eigene_kalender = liste(v).map((x, i) => kalenderLesen(x, i, modell)).filter(Boolean);
+      } else {
+        modell.abschnitte.push(abschnittLesen(k, v, modell));
+      }
+    }
+    return modell;
+  }
+
+  function modellAusText(text) {
+    let roh;
+    try {
+      roh = jsyaml.load(text);
+    } catch (e) {
+      const zeile = e.mark && typeof e.mark.line === "number" ? ` (Zeile ${e.mark.line + 1})` : "";
+      throw new Error(`Die Datei ist kein gültiges YAML${zeile}: ${e.reason || e.message}`);
+    }
+    return modellAusObjekt(roh);
+  }
+
+  // ------------------------------------------------------------------ Prüfen
+
+  const GANZZAHL = (v) => v === null || v === undefined || v === "" ? { ok: true, leer: true }
+    : (typeof v === "number" && Number.isFinite(v)) || (typeof v === "string" && /^\s*[+-]?\d+\s*$/.test(v)) ? { ok: true }
+    : { ok: false };
+
+  const SPORT_FELDER = ["teams", "wettbewerbe", "emoji", "dauer_minuten", "erinnerung_minuten", "suche_in",
+    "ohne_vorbereitung", "tage_voraus", "aktiv", "tv", "sessions"];
+  const TEAM_OPTIONEN = ["name", "suche_in", "emoji", "erinnerung_minuten", "dauer_minuten", "tv"];
+  const WETTBEWERB_OPTIONEN = ["name", "nur", "filter", "ohne", "emoji", "erinnerung_minuten", "dauer_minuten", "tv"];
+  const OHNE_TEAMS = ["darts", "formel1"];
+
+  function caldavErlaubt(url) {
+    let u;
+    try { u = new URL(String(url || "").trim()); } catch (e) { return false; }
+    const host = u.hostname.toLowerCase().replace(/^\[|\]$/g, "");
+    if (u.protocol === "https:" && (host === "icloud.com" || host.endsWith(".icloud.com"))) return true;
+    return (u.protocol === "http:" || u.protocol === "https:") && ["localhost", "127.0.0.1", "::1"].includes(host);
+  }
+
+  function zeitzoneGueltig(zone) {
+    try {
+      new Intl.DateTimeFormat("de-DE", { timeZone: String(zone) });
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function nurErlaubt(sportSchluessel, wettbewerbName) {
+    if (sportSchluessel === "formel1") return false;
+    if (sportSchluessel === "darts") {
+      const w = wettbewerbFinden("darts", wettbewerbName);
+      return !!(w && w.nur);
+    }
+    return true;
+  }
+
+  /** Gibt {fehler: [...], hinweise: [...]} zurück; jeder Eintrag: {text, ort}. Fehler verhindern das Speichern. */
+  function pruefen(modell) {
+    const fehler = [];
+    const hinweise = [];
+    const F = (text, ort) => fehler.push({ text, ort });
+    const H = (text, ort) => hinweise.push({ text, ort });
+    const e = modell.einstellungen;
+    const orte = { allgemein: { bereich: "allgemein" } };
+
+    // Allgemein
+    for (const [s, standard] of Object.entries(D.standard)) {
+      const v = e[s];
+      const ort = { bereich: "allgemein", feld: s };
+      if (typeof standard === "boolean" && typeof v !== "boolean") F(`„${D.feldnamen[s] || s}“ muss an oder aus sein.`, ort);
+      if (typeof standard === "number" && Number.isInteger(standard) && s !== "cache_stunden" && !GANZZAHL(v).ok) F(`„${D.feldnamen[s] || s}“ muss eine ganze Zahl sein.`, ort);
+      if (s === "cache_stunden" && !(typeof v === "number" || (typeof v === "string" && v.trim() !== "" && !isNaN(Number(v))))) F("„Zwischenspeicher“ muss eine Zahl sein.", ort);
+    }
+    if (GANZZAHL(e.tage_voraus).ok && Number(e.tage_voraus) < 1) F("„Tage im Voraus“ muss mindestens 1 sein.", { bereich: "allgemein", feld: "tage_voraus" });
+    if (GANZZAHL(e.tage_zurueck).ok && Number(e.tage_zurueck) < 0) F("„Tage zurück“ darf nicht negativ sein.", { bereich: "allgemein", feld: "tage_zurueck" });
+    if (!D.ergebnisse.includes(String(e.ergebnisse).trim().toLowerCase()) && !["false", "nein", "no", "0", ""].includes(String(e.ergebnisse).trim().toLowerCase())) {
+      F("„Endstände“ muss aus, beschreibung oder titel sein.", { bereich: "allgemein", feld: "ergebnisse" });
+    }
+    if (!zeitzoneGueltig(e.zeitzone)) F(`Unbekannte Zeitzone „${e.zeitzone}“ (Beispiel: Europe/Berlin).`, { bereich: "allgemein", feld: "zeitzone" });
+    if (!caldavErlaubt(e.icloud_url)) {
+      F("Die iCloud-Adresse muss mit https:// beginnen und auf icloud.com enden – dorthin geht dein App-Passwort.", { bereich: "allgemein", feld: "icloud_url" });
+    }
+    for (const s of Object.keys(e.extra)) {
+      if (s === "__ungueltig") F("„einstellungen“ muss ein Abschnitt mit Schlüssel: Wert-Paaren sein.", orte.allgemein);
+      else {
+        const nah = aehnlichste(s, Object.keys(D.standard), 0.6);
+        F(`Unbekannte Einstellung „${s}“ – das Programm bricht damit ab.${nah.length ? ` Meintest du „${nah[0]}“?` : ""}`, { bereich: "allgemein", extra: s });
+      }
+    }
+    const platzhalter = [...String(e.titel || "").matchAll(/\{([^{}]*)\}/g)].map((m) => m[1]);
+    const falsch = platzhalter.filter((p) => !D.titel_felder.includes(p));
+    if (falsch.length) H(`Im Titel kennt das Programm ${falsch.map((p) => `{${p}}`).join(", ")} nicht – der Titel fällt dann auf „Emoji Name“ zurück.`, { bereich: "allgemein", feld: "titel" });
+
+    // Sportarten
+    let eintraege = 0;
+    for (const a of modell.abschnitte) {
+      const def = sportDef(a.schluessel);
+      const wo = def ? def.anzeigename : a.rohname;
+      const ort = (mehr = {}) => ({ bereich: "sport", sport: a.schluessel, ...mehr });
+      if (a.ungueltig !== undefined) {
+        F(`Abschnitt „${a.rohname}“ muss „teams:“ und/oder „wettbewerbe:“ enthalten.`, ort());
+        continue;
+      }
+      for (const k of Object.keys(a.extra)) {
+        const nah = aehnlichste(k, SPORT_FELDER, 0.6);
+        F(`[${wo}] Unbekanntes Feld „${k}“ – das Programm bricht damit ab.${nah.length ? ` Meintest du „${nah[0]}“?` : ""}`, ort({ extra: k }));
+      }
+      for (const f of ["dauer_minuten", "erinnerung_minuten", "tage_voraus"]) {
+        if (!GANZZAHL(a[f]).ok) F(`[${wo}] „${D.feldnamen[f]}“ muss eine ganze Zahl sein.`, ort({ feld: f }));
+      }
+      if (a.sessions) {
+        const unbekannt = a.sessions.filter((x) => !(normalisieren(x) in D.session_namen));
+        if (unbekannt.length) F(`[${wo}] Unbekannte Session(s): ${unbekannt.join(", ")}. Möglich: ${D.sessions.join(", ")}.`, ort({ feld: "sessions" }));
+      }
+      if (!a.aktiv) continue;
+
+      if (!def) {
+        const unbrauchbar = a.wettbewerbe.filter((w) => !istRohcode(w.name));
+        if ((a.teams.length && !(a.suche_in && a.suche_in.length)) || unbrauchbar.length) {
+          F(`Sportart „${a.rohname}“ ist nicht eingebaut. Hier gehen nur Wettbewerbe als Code („espn:sport/liga“ oder „thesportsdb:1234“), für Teams zusätzlich „Suchen in“.`, ort());
+          continue;
+        }
+      }
+      const sucheStandard = a.suche_in && a.suche_in.length ? a.suche_in : def ? def.team_suche : [];
+      const unbekannteSuche = (namen, wer) => {
+        for (const n of namen) {
+          if (istRohcode(n) || (def && wettbewerbFinden(a.schluessel, n))) continue;
+          const nah = def ? aehnlichste(n, def.wettbewerbe.map((w) => w.name), 0.4, 3) : [];
+          F(`[${wo}] „Suchen in“${wer}: Wettbewerb „${n}“ ist unbekannt.${nah.length ? ` Meintest du: ${nah.join(", ")}?` : ""}`, ort({ feld: "suche_in" }));
+        }
+      };
+      if (a.suche_in) unbekannteSuche(a.suche_in, "");
+
+      a.teams.forEach((t, i) => {
+        const tort = ort({ art: "team", index: i });
+        for (const k of Object.keys(t.extra)) {
+          if (k === "nur") H(`„${t.name}“: „Nur diese Länder“ gehört zu einem Wettbewerb, nicht zu einem Team – wird ignoriert.`, tort);
+          else H(`„${t.name}“: unbekannte Option „${k}“ wird ignoriert.`, tort);
+        }
+        if (OHNE_TEAMS.includes(a.schluessel)) {
+          H(a.schluessel === "darts" ? `[Darts] „${t.name}“: Einzelne Spieler gehen nur über „Nur diese Länder/Spieler“ bei der WM.`
+            : `[Formel 1] „${t.name}“: Bei der Formel 1 gibt es nur den Rennkalender, keine Teams.`, tort);
+          return;
+        }
+        for (const f of ["erinnerung_minuten", "dauer_minuten"]) if (!GANZZAHL(t[f]).ok) F(`„${t.name}“: „${D.feldnamen[f]}“ muss eine ganze Zahl sein.`, tort);
+        if (t.suche_in && t.suche_in.length) unbekannteSuche(t.suche_in, ` bei „${t.name}“`);
+        else if (!sucheStandard.length) F(`[${wo}] Für „${t.name}“ ist nicht klar, in welchen Wettbewerben gesucht werden soll – „Suchen in“ angeben.`, tort);
+        eintraege++;
+      });
+      const doppelt = new Set();
+      a.wettbewerbe.forEach((w, i) => {
+        const wort = ort({ art: "wettbewerb", index: i });
+        const key = normalisieren(w.name);
+        if (doppelt.has(key)) H(`[${wo}] „${w.name}“ steht doppelt drin – das Programm nimmt den ersten.`, wort);
+        doppelt.add(key);
+        for (const k of Object.keys(w.extra)) {
+          const nah = aehnlichste(k, WETTBEWERB_OPTIONEN.filter((x) => x !== "name"), 0.6);
+          H(`„${w.name}“: unbekannte Option „${k}“ wird ignoriert.${nah.length ? ` Meintest du „${nah[0]}“?` : ""}`, wort);
+        }
+        for (const f of ["erinnerung_minuten", "dauer_minuten"]) if (!GANZZAHL(w[f]).ok) F(`„${w.name}“: „${D.feldnamen[f]}“ muss eine ganze Zahl sein.`, wort);
+        const bekannt = istRohcode(w.name) || (def && wettbewerbFinden(a.schluessel, w.name));
+        if (!bekannt && a.schluessel === "darts") {
+          H(`[Darts] „${w.name}“ ist kein bekannter Turniername – es kommen alle PDC-Turniere, deren Name das enthält.`, wort);
+        } else if (!bekannt && def) {
+          const nah = aehnlichste(w.name, def.wettbewerbe.map((x) => x.name), 0.4, 3);
+          F(`[${wo}] Wettbewerb „${w.name}“ ist unbekannt.${nah.length ? ` Meintest du: ${nah.join(", ")}?` : ""}`, wort);
+        }
+        if (w.nur.length) {
+          if (!nurErlaubt(a.schluessel, w.name)) {
+            H(a.schluessel === "formel1" ? "[Formel 1] „Nur diese Länder“ gibt es bei der Formel 1 nicht – wird ignoriert."
+              : `[Darts] „${w.name}“: „Nur diese Länder/Spieler“ geht bei Darts nur für die WM – wird ignoriert.`, wort);
+          } else {
+            for (const n of w.nur) {
+              if (land(n)) continue;
+              const nah = aehnlichste(n, D.laender.map(([d]) => d), 0.75);
+              if (nah.length) H(`„${n}“ bei „${w.name}“ ist kein Land, das das Programm kennt – meintest du „${nah[0]}“? (Teams und Spieler gehen auch.)`, wort);
+            }
+          }
+        }
+        eintraege++;
+      });
+    }
+
+    // Eigene Kalender
+    modell.eigene_kalender.forEach((k, i) => {
+      const ort = { bereich: "kalender", index: i };
+      if (!k.url) F(`Eigener Kalender ${k.name ? `„${k.name}“` : i + 1}: Die Adresse fehlt.`, ort);
+      else if (!/^(https?|webcal):\/\//i.test(k.url)) H(`Eigener Kalender „${k.name || k.url}“: Die Adresse sollte mit https:// oder webcal:// beginnen.`, ort);
+      for (const f of ["dauer_minuten", "erinnerung_minuten", "tage_voraus"]) if (!GANZZAHL(k[f]).ok) F(`Eigener Kalender „${k.name || i + 1}“: „${D.feldnamen[f]}“ muss eine ganze Zahl sein.`, ort);
+      eintraege++;
+    });
+    for (const k of Object.keys(modell.extra)) H(`„${k}“ ist keine Sportart, die das Programm kennt – bleibt unverändert in der Datei.`, { bereich: "datei" });
+    if (!eintraege) H("Noch kein Team, kein Wettbewerb und kein eigener Kalender eingetragen.", { bereich: "sport" });
+    return { fehler, hinweise };
+  }
+
+  // ------------------------------------------------------------------ Schreiben
+
+  const BREITE = 32;
+  const skalar = (v) => jsyaml.dump(v, { lineWidth: -1 }).replace(/\n$/, "");
+  const flussliste = (arr) => jsyaml.dump(arr, { flowLevel: 0, lineWidth: -1 }).replace(/\n$/, "");
+
+  function mitKommentar(zeile, kommentar) {
+    if (!kommentar) return zeile;
+    return zeile.length < BREITE ? `${zeile.padEnd(BREITE)}# ${kommentar}` : `${zeile}  # ${kommentar}`;
+  }
+
+  function blockZeilen(schluessel, wert, einzug) {
+    const text = jsyaml.dump({ [schluessel]: wert }, { lineWidth: -1, flowLevel: 3 }).replace(/\n$/, "");
+    return text.split("\n").map((z) => " ".repeat(einzug) + z);
+  }
+
+  function trenner(titel) {
+    const anfang = `# ─── ${titel} `;
+    return anfang + "─".repeat(Math.max(3, 75 - anfang.length));
+  }
+
+  const leer = (v) => v === null || v === undefined || v === "";
+  const zahl = (v) => (typeof v === "string" && /^\s*[+-]?\d+\s*$/.test(v) ? parseInt(v, 10) : v);
+
+  function sessionAnzeige(name) {
+    const k = D.session_namen[normalisieren(name)];
+    return k ? D.sessions.find((s) => normalisieren(s) === normalisieren(k.replace("-", " "))) || name : name;
+  }
+
+  function gleicheListe(a, b) {
+    const na = a.map(normalisieren), nb = b.map(normalisieren);
+    return na.length === nb.length && na.every((x) => nb.includes(x));
+  }
+
+  function abschnittHatInhalt(a) {
+    return a.ungueltig !== undefined || a.teams.length || a.wettbewerbe.length || Object.keys(a.extra).length;
+  }
+
+  function teamZeilen(t) {
+    const opt = [];
+    if (t.suche_in && t.suche_in.length) opt.push(`suche_in: ${flussliste(t.suche_in)}`);
+    if (!leer(t.emoji)) opt.push(`emoji: ${skalar(t.emoji)}`);
+    if (!leer(t.erinnerung_minuten)) opt.push(`erinnerung_minuten: ${skalar(zahl(t.erinnerung_minuten))}`);
+    if (!leer(t.dauer_minuten)) opt.push(`dauer_minuten: ${skalar(zahl(t.dauer_minuten))}`);
+    const extra = Object.entries(t.extra).flatMap(([k, v]) => blockZeilen(k, v, 8));
+    if (!opt.length && !extra.length) return [`    - ${skalar(t.name)}`];
+    return [`    - ${skalar(t.name)}:`, ...opt.map((z) => `        ${z}`), ...extra];
+  }
+
+  function wettbewerbZeilen(w, sportSchluessel) {
+    const opt = [];
+    if (w.nur.length) {
+      const art = sportSchluessel === "darts" ? "nur Spiele dieser Länder oder Spieler" : "nur Spiele dieser Länder";
+      opt.push(mitKommentar(`        nur: ${flussliste(w.nur)}`, art));
+    }
+    if (w.filter.length) opt.push(mitKommentar(`        filter: ${flussliste(w.filter)}`, "nur Spiele mit diesen Wörtern im Namen"));
+    if (w.ohne.length) opt.push(mitKommentar(`        ohne: ${flussliste(w.ohne)}`, "Spiele mit diesen Wörtern weglassen"));
+    if (!leer(w.emoji)) opt.push(`        emoji: ${skalar(w.emoji)}`);
+    if (!leer(w.erinnerung_minuten)) opt.push(`        erinnerung_minuten: ${skalar(zahl(w.erinnerung_minuten))}`);
+    if (!leer(w.dauer_minuten)) opt.push(`        dauer_minuten: ${skalar(zahl(w.dauer_minuten))}`);
+    const extra = Object.entries(w.extra).flatMap(([k, v]) => blockZeilen(k, v, 8));
+    if (!opt.length && !extra.length) return [`    - ${skalar(w.name)}`];
+    return [`    - ${skalar(w.name)}:`, ...opt, ...extra];
+  }
+
+  function abschnittZeilen(a, e) {
+    const def = sportDef(a.schluessel);
+    const z = ["", "", trenner(def ? def.anzeigename : `Eigene Sportart: ${a.rohname}`)];
+    if (def && def.hinweis) z.push(...def.hinweis.map((h) => `# ${h}`));
+    z.push(`${skalar(def ? a.schluessel : a.rohname)}:`);
+    if (a.ungueltig !== undefined) {
+      z[z.length - 1] = blockZeilen(def ? a.schluessel : a.rohname, a.ungueltig, 0).join("\n");
+      return z;
+    }
+    if (!a.aktiv) z.push(mitKommentar("  aktiv: false", "pausiert – die Einträge bleiben gespeichert"));
+    if (!leer(a.emoji) && (!def || a.emoji !== def.emoji)) z.push(`  emoji: ${skalar(a.emoji)}`);
+    if (!leer(a.dauer_minuten) && (!def || Number(a.dauer_minuten) !== def.dauer_minuten)) {
+      z.push(mitKommentar(`  dauer_minuten: ${skalar(zahl(a.dauer_minuten))}`, "so lange steht ein Spiel im Kalender"));
+    }
+    if (!leer(a.erinnerung_minuten) && String(a.erinnerung_minuten) !== String(e.erinnerung_minuten)) {
+      z.push(mitKommentar(`  erinnerung_minuten: ${skalar(zahl(a.erinnerung_minuten))}`, "statt der allgemeinen Erinnerung"));
+    }
+    if (!leer(a.tage_voraus) && String(a.tage_voraus) !== String(e.tage_voraus)) {
+      z.push(mitKommentar(`  tage_voraus: ${skalar(zahl(a.tage_voraus))}`, "statt der allgemeinen Einstellung"));
+    }
+    if (a.ohne_vorbereitung !== null && (!def || a.ohne_vorbereitung !== def.ohne_vorbereitung)) {
+      z.push(mitKommentar(`  ohne_vorbereitung: ${a.ohne_vorbereitung}`, "Vorbereitungsspiele weglassen"));
+    }
+    if (a.suche_in && a.suche_in.length && !(def && gleicheListe(a.suche_in, def.team_suche))) {
+      z.push(mitKommentar(`  suche_in: ${flussliste(a.suche_in)}`, "hier werden die Teams gesucht"));
+    }
+    if (a.teams.length) {
+      z.push("  teams:");
+      for (const t of a.teams) z.push(...teamZeilen(t));
+    }
+    if (a.wettbewerbe.length) {
+      z.push("  wettbewerbe:");
+      for (const w of a.wettbewerbe) z.push(...wettbewerbZeilen(w, a.schluessel));
+    }
+    if (a.sessions && a.sessions.length) {
+      z.push(mitKommentar(`  sessions: ${flussliste(a.sessions.map(sessionAnzeige))}`, `möglich: ${D.sessions.join(", ")}`));
+    }
+    for (const [k, v] of Object.entries(a.extra)) z.push(...blockZeilen(k, v, 2));
+    return z;
+  }
+
+  function kalenderZeilen(k) {
+    const z = [];
+    const felder = [];
+    if (k.name) felder.push(`name: ${skalar(k.name)}`);
+    felder.push(`url: ${skalar(k.url || "")}`);
+    if (!leer(k.emoji)) felder.push(`emoji: ${skalar(k.emoji)}`);
+    if (k.filter.length) felder.push(mitKommentar(`filter: ${flussliste(k.filter)}`, "nur Termine mit diesen Wörtern im Titel"));
+    if (k.ohne.length) felder.push(mitKommentar(`ohne: ${flussliste(k.ohne)}`, "Termine mit diesen Wörtern weglassen"));
+    for (const f of ["dauer_minuten", "erinnerung_minuten", "tage_voraus"]) if (!leer(k[f])) felder.push(`${f}: ${skalar(zahl(k[f]))}`);
+    felder.forEach((f, i) => z.push(`${i === 0 ? "  - " : "    "}${f}`));
+    for (const [s, v] of Object.entries(k.extra)) z.push(...blockZeilen(s, v, 4));
+    return z;
+  }
+
+  function einstellungsZeilen(e) {
+    const z = ["einstellungen:"];
+    const wert = (s) => (s === "ergebnisse" ? String(e[s]).trim().toLowerCase() || "aus" : zahl(e[s]));
+    for (const s of D.einstellungen_reihenfolge) z.push(mitKommentar(`  ${s}: ${skalar(wert(s))}`, D.kommentare[s] || ""));
+    for (const s of D.einstellungen_erweitert) {
+      const geaendert = s === "cache_stunden" ? Number(e[s]) !== Number(D.standard[s]) : String(e[s]) !== String(D.standard[s]);
+      if (geaendert) z.push(mitKommentar(`  ${s}: ${skalar(s === "cache_stunden" ? Number(e[s]) : e[s])}`, D.kommentare[s] || ""));
+      else z.push(mitKommentar(`  # ${s}: ${skalar(D.beispiele[s] !== undefined ? D.beispiele[s] : D.standard[s])}`, D.kommentare[s] || ""));
+    }
+    for (const [s, v] of Object.entries(e.extra)) if (s !== "__ungueltig") z.push(...blockZeilen(s, v, 2));
+    return z;
+  }
+
+  const KOPF = [
+    "# ═══════════════════════════════════════════════════════════════════════",
+    "#  SPORTKALENDER – Einstellungen",
+    "#",
+    "#  Am einfachsten über die Website ändern (siehe README) – oder direkt hier.",
+    "#  Für jede Sportart gibt es einen Abschnitt:",
+    "#    teams:        alle Spiele dieser Mannschaften",
+    "#    wettbewerbe:  alle Spiele dieses Wettbewerbs, egal welches Team –",
+    "#                  oder mit \"nur:\" bloß die Spiele bestimmter Länder",
+    "#  Namen aller Wettbewerbe:   python sportkalender.py wettbewerbe",
+    "#  Vorab ansehen, was eingetragen würde:   python sportkalender.py vorschau",
+    "# ═══════════════════════════════════════════════════════════════════════",
+    "",
+  ];
+
+  function yamlAusModell(modell) {
+    const z = [...KOPF];
+    if (modell.einstellungen.extra.__ungueltig !== undefined) z.push(...blockZeilen("einstellungen", modell.einstellungen.extra.__ungueltig, 0));
+    else z.push(...einstellungsZeilen(modell.einstellungen));
+    const vorhanden = new Set();
+    for (const a of modell.abschnitte) {
+      if (!abschnittHatInhalt(a)) continue;
+      vorhanden.add(a.schluessel);
+      z.push(...abschnittZeilen(a, modell.einstellungen));
+    }
+    z.push("", "");
+    if (modell.eigene_kalender.length) {
+      z.push(trenner("Eigene Kalender"), "# Jeder Kalender mit ICS- oder webcal-Adresse (Vereinskalender, Tennis, MotoGP …).", "eigene_kalender:");
+      for (const k of modell.eigene_kalender) z.push(...kalenderZeilen(k));
+      z.push("", "");
+    }
+    const fehlend = D.sportarten.filter((s) => !vorhanden.has(s.schluessel));
+    if (fehlend.length) {
+      z.push(trenner("Weitere eingebaute Sportarten"), "# Zum Einschalten einen Abschnitt ergänzen (oder über die Website):");
+      for (const s of fehlend) {
+        z.push(`#   ${`${s.schluessel}:`.padEnd(20)}${s.team_suche.length ? `teams: […]   # gesucht in ${s.team_suche.join(", ")}` : "wettbewerbe: […]"}`);
+      }
+      z.push("", "");
+    }
+    if (!modell.eigene_kalender.length) {
+      z.push(trenner("Eigene Kalender"),
+        "# Jeder Kalender mit ICS-/webcal-Adresse (Vereinskalender, Tennis, MotoGP …):",
+        "# eigene_kalender:",
+        "#   - name: MotoGP",
+        "#     url: webcal://…/motogp.ics",
+        "#     filter: [Rennen, Qualifying]   # optional: nur Termine mit diesen Wörtern im Titel",
+        "", "");
+    }
+    for (const [k, v] of Object.entries(modell.extra)) z.push(...blockZeilen(k, v, 0), "");
+    while (z.length && z[z.length - 1] === "") z.pop();
+    return z.join("\n") + "\n";
+  }
+
+  // ------------------------------------------------------------------ Hilfen für die Oberfläche
+
+  /** Zeilen-Vergleich (alt → neu) für die Änderungsansicht. */
+  function zeilenDiff(alt, neu) {
+    const a = String(alt || "").replace(/\n$/, "").split("\n"), b = String(neu || "").replace(/\n$/, "").split("\n");
+    const m = a.length, n = b.length;
+    const lcs = Array.from({ length: m + 1 }, () => new Uint32Array(n + 1));
+    for (let i = m - 1; i >= 0; i--) for (let j = n - 1; j >= 0; j--) lcs[i][j] = a[i] === b[j] ? lcs[i + 1][j + 1] + 1 : Math.max(lcs[i + 1][j], lcs[i][j + 1]);
+    const erg = [];
+    let i = 0, j = 0;
+    while (i < m && j < n) {
+      if (a[i] === b[j]) { erg.push({ art: " ", text: a[i] }); i++; j++; }
+      else if (lcs[i + 1][j] >= lcs[i][j + 1]) erg.push({ art: "-", text: a[i++] });
+      else erg.push({ art: "+", text: b[j++] });
+    }
+    while (i < m) erg.push({ art: "-", text: a[i++] });
+    while (j < n) erg.push({ art: "+", text: b[j++] });
+    return erg;
+  }
+
+  /** Beispieltitel wie sk/ausgabe.titel(). */
+  function titelBeispiel(e, sportSchluessel) {
+    const beispiele = D.titel_beispiele;
+    const b = beispiele[sportSchluessel] || beispiele.fussball;
+    let name = b.name;
+    if (String(e.ergebnisse).trim().toLowerCase() === "titel" && b.ergebnis) name = `${b.heim} ${b.ergebnis} ${b.gast}`;
+    const werte = { emoji: b.emoji, name, heim: b.heim || name, gast: b.gast, wettbewerb: b.wettbewerb, runde: b.runde, tv: e.tv === true ? b.tv : "" };
+    let text;
+    const vorlage = String(e.titel == null ? "" : e.titel);
+    const teile = vorlage.split(/(\{\{|\}\}|\{[^{}]*\})/);
+    let ok = true;
+    text = teile.map((t) => {
+      if (t === "{{") return "{";
+      if (t === "}}") return "}";
+      const m = /^\{([^{}]*)\}$/.exec(t);
+      if (m) {
+        if (!(m[1] in werte)) ok = false;
+        return werte[m[1]];
+      }
+      if (/[{}]/.test(t)) ok = false;
+      return t;
+    }).join("");
+    if (!ok) text = `${b.emoji} ${name}`;
+    text = text.replace(/\(\s*\)|\[\s*\]|📺\s*$/g, "");
+    text = text.split(/\s+/).join(" ").replace(/^[\s·\-–|]+|[\s·\-–|]+$/g, "");
+    return text;
+  }
+
+  function wettbewerbeFuer(schluessel) {
+    const s = sportDef(schluessel);
+    return s ? s.wettbewerbe : [];
+  }
+
+  return {
+    init, normalisieren, varianten, land, aehnlichste, sportarten, sportDef, sportartFinden, wettbewerbFinden,
+    istRohcode, nurErlaubt, caldavErlaubt, leeresModell, abschnitt, neuesTeam, neuerWettbewerb, neuerKalender,
+    modellAusText, modellAusObjekt, pruefen, yamlAusModell, zeilenDiff, titelBeispiel, wettbewerbeFuer,
+    sessionAnzeige, OHNE_TEAMS,
+    daten: () => D,
+  };
+});
+
+/* Sportkalender – Oberfläche der Einstellungs-Website.
+ * Formulare für alle Einstellungen, Laden und Speichern über die GitHub-Schnittstelle,
+ * Kalender-Läufe anstoßen und verfolgen. Die Regeln selbst stehen in logik.js.
+ */
+(function () {
+  "use strict";
+  const L = window.SKLogik;
+  const D = JSON.parse(document.getElementById("sk-daten").textContent);
+  L.init(D);
+
+  // ================================================================== Helfer
+
+  let idZaehler = 0;
+  const neueId = (p) => `${p || "f"}${++idZaehler}`;
+  const $ = (id) => document.getElementById(id);
+
+  function el(tag, eig, ...kinder) {
+    const e = document.createElement(tag);
+    for (const [k, v] of Object.entries(eig || {})) {
+      if (v === null || v === undefined || v === false) continue;
+      if (k === "on") {
+        for (const [art, fn] of Object.entries(v)) if (fn) e.addEventListener(art, fn);
+      } else if (k === "class") e.className = v;
+      else if (k === "list" || k.startsWith("aria-") || k.startsWith("data-") || !(k in e)) e.setAttribute(k, v === true ? "" : v);
+      else e[k] = v;
+    }
+    for (const k of kinder.flat(Infinity)) {
+      if (k === null || k === undefined || k === false) continue;
+      e.append(k instanceof Node ? k : document.createTextNode(String(k)));
+    }
+    return e;
+  }
+
+  function leeren(knoten) {
+    while (knoten.firstChild) knoten.removeChild(knoten.firstChild);
+  }
+
+  const notSpeicher = new Map();
+  function lies(art, k) {
+    try { return window[art].getItem(k); } catch (e) { return notSpeicher.has(art + k) ? notSpeicher.get(art + k) : null; }
+  }
+  function schreib(art, k, v) {
+    try {
+      if (v === null) window[art].removeItem(k); else window[art].setItem(k, v);
+    } catch (e) {
+      if (v === null) notSpeicher.delete(art + k); else notSpeicher.set(art + k, v);
+    }
+  }
+  function jsonLesen(text) {
+    try { return JSON.parse(text) || {}; } catch (e) { return {}; }
+  }
+
+  const zahlOderLeer = (v) => (v === null || v === undefined || v === "" ? "" : String(v));
+
+  // ================================================================== Verbindung zu GitHub
+
+  const V = Object.assign({ repo: "", zweig: "", pfad: "config.yaml", workflow: "sportkalender.yml" },
+    jsonLesen(lies("localStorage", "sk.verbindung")));
+  V.token = lies("localStorage", "sk.token") || lies("sessionStorage", "sk.token") || "";
+  V.merken = !!lies("localStorage", "sk.token");
+  if (!V.repo && /\.github\.io$/i.test(location.hostname)) V.repo = `${location.hostname.split(".")[0]}/sportkalender`;
+
+  function verbindungMerken() {
+    schreib("localStorage", "sk.verbindung", JSON.stringify({ repo: V.repo, zweig: V.zweig, pfad: V.pfad, workflow: V.workflow }));
+  }
+
+  function tokenSetzen(token, merken) {
+    schreib("localStorage", "sk.token", null);
+    schreib("sessionStorage", "sk.token", null);
+    if (token) schreib(merken ? "localStorage" : "sessionStorage", "sk.token", token);
+    V.token = token;
+    V.merken = merken;
+  }
+
+  class GitHubFehler extends Error {
+    constructor(status, text) {
+      super(text);
+      this.status = status;
+    }
+  }
+
+  function repoTeile() {
+    const m = /^\s*(?:https?:\/\/github\.com\/)?([A-Za-z0-9-]+)\/([A-Za-z0-9._-]+?)(?:\.git)?\/?\s*$/.exec(V.repo || "");
+    if (!m) throw new GitHubFehler(0, "Das Repository bitte als „nutzer/name“ angeben, z. B. „maxmuster/sportkalender“.");
+    return { besitzer: m[1], name: m[2] };
+  }
+
+  const repoPfad = () => {
+    const { besitzer, name } = repoTeile();
+    return `/repos/${encodeURIComponent(besitzer)}/${encodeURIComponent(name)}`;
+  };
+  const dateiPfad = () => V.pfad.split("/").map(encodeURIComponent).join("/");
+
+  function fehlerText(antwort, daten, wofuer) {
+    const s = antwort.status;
+    if (s === 401) return "GitHub lehnt den Token ab – abgelaufen, gelöscht oder unvollständig kopiert. Erstelle einen neuen.";
+    if ((s === 403 || s === 429) && antwort.headers.get("x-ratelimit-remaining") === "0") {
+      return "GitHub bremst gerade wegen zu vieler Anfragen. In ein paar Minuten noch einmal versuchen.";
+    }
+    if (s === 403) {
+      return wofuer === "lauf" || wofuer === "laeufe"
+        ? "Dem Token fehlt die Berechtigung „Actions: Read and write“ für dieses Repository."
+        : "Dem Token fehlt die Berechtigung „Contents: Read and write“ für dieses Repository.";
+    }
+    if (s === 404) {
+      if (wofuer === "repo") return `Repository „${V.repo}“ nicht gefunden. Stimmt der Name, und ist es beim Token unter „Repository access“ ausgewählt?`;
+      if (wofuer === "datei" || wofuer === "speichern") return `„${V.pfad}“ gibt es im Repository „${V.repo}“ (Zweig „${V.zweig}“) nicht – oder der Token darf es nicht lesen.`;
+      return `Den Workflow „${V.workflow}“ findet GitHub nicht. Liegt .github/workflows/${V.workflow} im Repository, und hat der Token „Actions: Read and write“?`;
+    }
+    if ((s === 409 || s === 422) && wofuer === "speichern") return "KONFLIKT";
+    const nachricht = daten && daten.message ? `: ${daten.message}` : "";
+    return `GitHub meldet Fehler ${s}${nachricht}.`;
+  }
+
+  async function api(pfad, { methode = "GET", koerper = null, wofuer = "datei" } = {}) {
+    let antwort;
+    try {
+      antwort = await fetch(`https://api.github.com${pfad}`, {
+        method: methode,
+        cache: "no-store",
+        headers: Object.assign({ Accept: "application/vnd.github+json", Authorization: `Bearer ${V.token}` },
+          koerper ? { "Content-Type": "application/json" } : {}),
+        body: koerper ? JSON.stringify(koerper) : undefined,
+      });
+    } catch (e) {
+      throw new GitHubFehler(0, "Keine Verbindung zu GitHub – bist du online?");
+    }
+    if (antwort.status === 204) return null;
+    let daten = null;
+    try { daten = await antwort.json(); } catch (e) { daten = null; }
+    if (!antwort.ok) throw new GitHubFehler(antwort.status, fehlerText(antwort, daten, wofuer));
+    return daten;
+  }
+
+  function ausBase64(b64) {
+    const roh = atob(String(b64).replace(/\s/g, ""));
+    return new TextDecoder().decode(Uint8Array.from(roh, (c) => c.charCodeAt(0)));
+  }
+
+  function zuBase64(text) {
+    const bytes = new TextEncoder().encode(text);
+    let s = "";
+    for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    return btoa(s);
+  }
+
+  async function dateiHolen() {
+    if (!V.zweig) {
+      const r = await api(repoPfad(), { wofuer: "repo" });
+      V.zweig = (r && r.default_branch) || "main";
+    }
+    const d = await api(`${repoPfad()}/contents/${dateiPfad()}?ref=${encodeURIComponent(V.zweig)}`, { wofuer: "datei" });
+    if (!d || Array.isArray(d) || d.type !== "file") throw new GitHubFehler(0, `„${V.pfad}“ ist im Repository keine Datei.`);
+    return { text: ausBase64(d.content || ""), sha: d.sha };
+  }
+
+  async function dateiSpeichern(text, sha) {
+    const d = await api(`${repoPfad()}/contents/${dateiPfad()}`, {
+      methode: "PUT", wofuer: "speichern",
+      koerper: { message: "Einstellungen über die Website geändert", content: zuBase64(text), sha, branch: V.zweig },
+    });
+    return { sha: d.content.sha, commit: d.commit.sha };
+  }
+
+  const workflowPfad = () => `${repoPfad()}/actions/workflows/${encodeURIComponent(V.workflow)}`;
+
+  async function laeufeHolen() {
+    const d = await api(`${workflowPfad()}/runs?per_page=8`, { wofuer: "laeufe" });
+    return (d && d.workflow_runs) || [];
+  }
+
+  async function laufStarten(befehl) {
+    await api(`${workflowPfad()}/dispatches`, { methode: "POST", wofuer: "lauf", koerper: { ref: V.zweig, inputs: { befehl } } });
+  }
+
+  function tokenLink() {
+    const p = new URLSearchParams({
+      name: "Sportkalender-Website", description: "Einstellungen des Sportkalenders über die Website ändern",
+      expires_in: "366", contents: "write", actions: "write",
+    });
+    try { p.set("target_name", repoTeile().besitzer); } catch (e) { /* noch kein Repository eingetragen */ }
+    return `https://github.com/settings/personal-access-tokens/new?${p}`;
+  }
+
+  // ================================================================== Zustand
+
+  const Z = {
+    modell: null,
+    yaml: "",                 // aktuelle Datei in Website-Form
+    basis: "",                // Stand nach dem Laden bzw. letzten Speichern (Website-Form)
+    original: "",             // Datei, wie sie auf GitHub bzw. im Ordner liegt
+    sha: null,
+    quelle: null,             // "github" | "datei" | "neu"
+    pruefung: { fehler: [], hinweise: [] },
+    offen: new WeakSet(),     // geöffnete „Optionen“ (Team-/Wettbewerbs-Objekte)
+    mehrOffen: new Set(),     // geöffnete „Mehr zu …“ (Sportart)
+    eingerichtet: new Set(),  // leere Sportarten, die gerade aufgeklappt sind
+    erweitertOffen: false,
+    liste: null,              // offene Kartenliste: "rot" | "gelb"
+    laeufe: null,
+    laeufeFehler: "",
+    beobachtung: null,
+    beschaeftigt: false,
+  };
+
+  const geaendertSeitBasis = () => Z.modell && Z.yaml !== Z.basis;
+
+  function geaendert() {
+    if (!Z.modell) return;
+    Z.yaml = L.yamlAusModell(Z.modell);
+    Z.pruefung = L.pruefen(Z.modell);
+    zeichneTafel();
+    if (aktiverBereich() === "datei") zeichneDatei();
+  }
+
+  function textUebernehmen(text, quelle) {
+    const modell = L.modellAusText(text);
+    Z.modell = modell;
+    Z.original = text;
+    Z.basis = L.yamlAusModell(modell);
+    Z.quelle = quelle;
+    Z.offen = new WeakSet();
+    Z.mehrOffen = new Set();
+    Z.eingerichtet = new Set();
+    Z.liste = null;
+    geaendert();
+  }
+
+  // ================================================================== Meldungen
+
+  function melden(art, text, knoepfe) {
+    const m = $("meldung");
+    leeren(m);
+    if (!text) {
+      m.hidden = true;
+      return;
+    }
+    m.className = `meldung ${art}`;
+    m.setAttribute("role", art === "fehler" ? "alert" : "status");
+    m.append(el("p", {}, text));
+    if (knoepfe && knoepfe.length) m.append(el("div", { class: "knoepfe" }, knoepfe));
+    m.hidden = false;
+  }
+
+  // ================================================================== Bereiche
+
+  const BEREICHE = ["start", "sportarten", "allgemein", "kalender", "datei", "verbindung"];
+
+  function aktiverBereich() {
+    const h = location.hash.slice(1);
+    if (!Z.modell) return "start";
+    return BEREICHE.includes(h) && h !== "start" ? h : "sportarten";
+  }
+
+  function zeige() {
+    const b = aktiverBereich();
+    for (const id of BEREICHE) $(id).hidden = id !== b;
+    $("reiter").hidden = !Z.modell;
+    for (const a of $("reiter").querySelectorAll("a")) {
+      if (a.getAttribute("href") === `#${b}`) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+    }
+    $("kopf-stand").textContent = Z.quelle === "github" ? `Verbunden mit ${V.repo}` : Z.modell ? "Nicht mit GitHub verbunden" : "Einstellungen";
+    zeichneBereich(b);
+    zeichneTafel();
+  }
+
+  function zeichneBereich(b) {
+    ({ start: zeichneStart, sportarten: zeichneSportarten, allgemein: zeichneAllgemein, kalender: zeichneKalender,
+      datei: zeichneDatei, verbindung: zeichneVerbindung })[b]();
+  }
+
+  /** Aktuellen Bereich neu aufbauen, Position halten und ggf. ein Feld fokussieren. */
+  function neuZeichnen(fokus) {
+    const y = window.scrollY;
+    zeichneBereich(aktiverBereich());
+    window.scrollTo(0, y);
+    if (fokus) {
+      const f = document.querySelector(`[data-fokus="${fokus}"]`);
+      if (f) f.focus({ preventScroll: true });
+    }
+  }
+
+  window.addEventListener("hashchange", () => {
+    zeige();
+    window.scrollTo(0, 0);
+  });
+
+  // ================================================================== Bausteine für Formulare
+
+  function feldRahmen(titel, eingabe, { hilfe, ort } = {}) {
+    let hilfeKnoten = null;
+    if (hilfe) {
+      const hid = neueId("h");
+      eingabe.setAttribute("aria-describedby", hid);
+      hilfeKnoten = el("p", { class: "hilfe", id: hid }, hilfe);
+    }
+    return el("div", { class: "feld", "data-ort": ort }, el("label", { for: eingabe.id }, titel), eingabe, hilfeKnoten);
+  }
+
+  function textFeld(titel, wert, setzen, { hilfe, platzhalter, ort, typ = "text", nachAenderung, liste, fokus, pruefen } = {}) {
+    const e = el("input", {
+      type: typ, id: neueId("t"), value: wert === null || wert === undefined ? "" : String(wert), placeholder: platzhalter,
+      autocomplete: "off", spellcheck: false, autocapitalize: "off", list: liste, "data-fokus": fokus,
+      on: {
+        input: (ev) => {
+          setzen(ev.target.value);
+          if (pruefen) ev.target.setAttribute("aria-invalid", String(!pruefen(ev.target.value)));
+          geaendert();
+        },
+        change: nachAenderung ? (ev) => nachAenderung(ev.target.value) : null,
+      },
+    });
+    if (pruefen) e.setAttribute("aria-invalid", String(!pruefen(e.value)));
+    return feldRahmen(titel, e, { hilfe, ort });
+  }
+
+  function zahlFeld(titel, wert, setzen, { hilfe, platzhalter, ort, min, schritt = 1, leer = null } = {}) {
+    const e = el("input", {
+      type: "number", id: neueId("z"), inputmode: schritt === 1 ? "numeric" : "decimal", min, step: schritt,
+      value: zahlOderLeer(wert), placeholder: platzhalter,
+      on: {
+        input: (ev) => {
+          const v = ev.target.value.trim();
+          setzen(v === "" ? (typeof leer === "function" ? leer() : leer) : Number(v));
+          geaendert();
+        },
+      },
+    });
+    return feldRahmen(titel, e, { hilfe, ort });
+  }
+
+  function checkFeld(titel, wert, setzen, { hilfe, ort } = {}) {
+    const id = neueId("c");
+    const e = el("input", { type: "checkbox", id, checked: !!wert, on: { change: (ev) => { setzen(ev.target.checked); geaendert(); } } });
+    return el("div", { class: "feld", "data-ort": ort }, el("label", { class: "wahl", for: id }, e, titel),
+      hilfe ? el("p", { class: "hilfe" }, hilfe) : null);
+  }
+
+  function radioFeld(titel, optionen, wert, setzen, { hilfe, ort, danach } = {}) {
+    const name = neueId("gruppe");
+    const fs = el("fieldset", { class: "feld", "data-ort": ort }, el("legend", {}, titel));
+    for (const [w, text] of optionen) {
+      const id = neueId("r");
+      fs.append(el("label", { class: "wahl", for: id },
+        el("input", { type: "radio", id, name, value: w, checked: w === wert, on: { change: () => { setzen(w); geaendert(); if (danach) danach(w); } } }),
+        text));
+    }
+    if (hilfe) fs.append(el("p", { class: "hilfe" }, hilfe));
+    return fs;
+  }
+
+  function wahlListe(titel, optionen, gewaehlt, setzen, { hilfe, ort } = {}) {
+    const fs = el("fieldset", { class: "feld", "data-ort": ort }, el("legend", {}, titel));
+    const box = el("div", { class: "wahl-liste" });
+    const norm = new Set(gewaehlt.map(L.normalisieren));
+    const eingaben = [];
+    for (const o of optionen) {
+      const id = neueId("w");
+      const i = el("input", {
+        type: "checkbox", id, value: o, checked: norm.has(L.normalisieren(o)),
+        on: { change: () => { setzen(eingaben.filter((x) => x.checked).map((x) => x.value)); geaendert(); } },
+      });
+      eingaben.push(i);
+      box.append(el("label", { class: "wahl", for: id }, i, o));
+    }
+    fs.append(box);
+    if (hilfe) fs.append(el("p", { class: "hilfe" }, hilfe));
+    return fs;
+  }
+
+  function chipsFeld(titel, werte, setzen, { hilfe, platzhalter, vorschlaege, ort, fokus } = {}) {
+    const id = neueId("ch");
+    let aktuell = [...werte];
+    const box = el("div", { class: "chips" });
+    const eingabe = el("input", { type: "text", id, placeholder: platzhalter, autocomplete: "off", spellcheck: false, list: vorschlaege, enterkeyhint: "done", "data-fokus": fokus });
+    const zeichneChips = () => {
+      leeren(box);
+      aktuell.forEach((w, i) => box.append(el("span", { class: "chip" }, w,
+        el("button", { type: "button", "aria-label": `${w} entfernen`, on: { click: () => {
+          aktuell.splice(i, 1);
+          setzen([...aktuell]);
+          geaendert();
+          zeichneChips();
+          eingabe.focus();
+        } } }, "×"))));
+    };
+    const dazu = () => {
+      const neu = eingabe.value.split(/[,;]/).map((x) => x.trim()).filter(Boolean);
+      if (!neu.length) return;
+      for (const t of neu) if (!aktuell.some((a) => L.normalisieren(a) === L.normalisieren(t))) aktuell.push(t);
+      eingabe.value = "";
+      setzen([...aktuell]);
+      geaendert();
+      zeichneChips();
+    };
+    eingabe.addEventListener("keydown", (ev) => {
+      if (ev.key === "Enter") {
+        ev.preventDefault();
+        dazu();
+      }
+    });
+    eingabe.addEventListener("change", dazu);
+    zeichneChips();
+    return el("div", { class: "feld", "data-ort": ort },
+      el("label", { for: id }, titel), box,
+      el("div", { class: "hinzufuegen" }, eingabe, el("button", { type: "button", class: "knopf-klein", on: { click: dazu } }, "Hinzufügen")),
+      hilfe ? el("p", { class: "hilfe" }, hilfe) : null);
+  }
+
+  function gruppe(titel, ...inhalt) {
+    return el("div", { class: "gruppe" }, el("h3", {}, titel), inhalt);
+  }
+
+  function datalisten() {
+    if ($("laender-liste")) return;
+    document.body.append(el("datalist", { id: "laender-liste" }, D.laender.map(([deutsch]) => el("option", { value: deutsch }))));
+    const zonen = ["Europe/Berlin", "Europe/Vienna", "Europe/Zurich", "Europe/London", "Europe/Paris", "Europe/Madrid",
+      "Europe/Amsterdam", "America/New_York", "America/Chicago", "America/Los_Angeles", "Asia/Dubai", "UTC"];
+    document.body.append(el("datalist", { id: "zonen-liste" }, zonen.map((z) => el("option", { value: z }))));
+  }
+
+  // ================================================================== Start
+
+  function zeichneStart() {
+    const s = $("start");
+    leeren(s);
+    const repoFeld = el("input", { type: "text", id: neueId("repo"), value: V.repo, placeholder: "nutzer/sportkalender",
+      autocomplete: "off", spellcheck: false, autocapitalize: "off", required: true });
+    const tokenFeld = el("input", { type: "password", id: neueId("token"), value: V.token, placeholder: "github_pat_…",
+      autocomplete: "off", spellcheck: false, required: true });
+    const merken = el("input", { type: "checkbox", id: neueId("merken"), checked: V.merken });
+    const knopf = el("button", { type: "submit", class: "knopf knopf-haupt" }, "Verbinden");
+    const link = el("a", { href: tokenLink(), target: "_blank", rel: "noopener noreferrer" }, "Token bei GitHub erstellen");
+    repoFeld.addEventListener("input", () => {
+      V.repo = repoFeld.value.trim();
+      link.href = tokenLink();
+    });
+
+    const form = el("form", { on: { submit: async (ev) => {
+      ev.preventDefault();
+      const neuesRepo = repoFeld.value.trim();
+      if (neuesRepo !== V.repo) V.zweig = "";
+      V.repo = neuesRepo;
+      tokenSetzen(tokenFeld.value.trim(), merken.checked);
+      knopf.disabled = true;
+      knopf.textContent = "Verbindet …";
+      try {
+        await verbindenUndLaden();
+      } catch (e) {
+        melden("fehler", e.message);
+      } finally {
+        knopf.disabled = false;
+        knopf.textContent = "Verbinden";
+      }
+    } } },
+      feldRahmen("Repository", repoFeld, { hilfe: "So, wie es in der Adresse steht: github.com/nutzer/sportkalender" }),
+      feldRahmen("Zugangstoken", tokenFeld, { hilfe: "Ein Token, der nur dieses eine Repository ändern darf." }),
+      el("p", { class: "hilfe" }, link),
+      el("details", { class: "ausklapp" }, el("summary", {}, "So erstellst du den Token"),
+        el("ol", { class: "start-schritte" },
+          el("li", {}, "„Token bei GitHub erstellen“ öffnen. Name, Laufzeit und Rechte sind schon ausgefüllt: Contents und Actions, jeweils Read and write."),
+          el("li", {}, "Bei „Repository access“ „Only select repositories“ wählen und dein Sportkalender-Repository auswählen."),
+          el("li", {}, "Unten „Generate token“ tippen, den Token kopieren und hier einfügen.")),
+        el("p", { class: "hilfe" }, "Wer den Token hat, kann dein Repository ändern – behandle ihn wie ein Passwort. Auf github.com unter Settings → Developer settings kannst du ihn jederzeit löschen.")),
+      el("div", { class: "feld" }, el("label", { class: "wahl", for: merken.id }, merken, "Auf diesem Gerät merken"),
+        el("p", { class: "hilfe" }, "Sonst vergisst die Seite den Token, sobald du den Tab schließt. Nur auf eigenen Geräten.")),
+      el("div", { class: "knoepfe" }, knopf));
+
+    const dateiWahl = el("input", { type: "file", accept: ".yaml,.yml,text/yaml,text/plain", hidden: true,
+      on: { change: () => dateiOeffnen(dateiWahl) } });
+    s.append(
+      el("h2", { id: "start-titel" }, "Mit GitHub verbinden"),
+      el("p", { class: "einleitung" }, "Hier änderst du Teams, Wettbewerbe und alle übrigen Einstellungen. Die Seite liest die config.yaml aus deinem GitHub-Repository und speichert sie dort wieder; danach aktualisiert GitHub den Kalender von selbst."),
+      form,
+      el("div", { class: "oder" },
+        el("p", {}, "Ohne GitHub ausprobieren: eine config.yaml öffnen oder leer anfangen. Das Ergebnis kannst du als Datei herunterladen."),
+        el("div", { class: "knoepfe" },
+          el("button", { type: "button", class: "knopf", on: { click: () => dateiWahl.click() } }, "Datei öffnen"),
+          el("button", { type: "button", class: "knopf", on: { click: leerAnfangen } }, "Leer anfangen"),
+          dateiWahl)));
+  }
+
+  async function verbindenUndLaden() {
+    const { text, sha } = await dateiHolen();
+    try {
+      textUebernehmen(text, "github");
+    } catch (e) {
+      const { besitzer, name } = repoTeile();
+      throw new GitHubFehler(0, `${e.message} Bitte auf github.com korrigieren: github.com/${besitzer}/${name}/blob/${V.zweig}/${V.pfad}`);
+    }
+    Z.sha = sha;
+    verbindungMerken();
+    melden("ok", `Verbunden mit ${V.repo}. Ändere, was du möchtest, und tippe unten auf „Speichern“.`);
+    if (location.hash !== "#sportarten") location.hash = "#sportarten"; else zeige();
+    laeufeAktualisieren();
+  }
+
+  function dateiOeffnen(eingabe) {
+    const datei = eingabe.files && eingabe.files[0];
+    if (!datei) return;
+    datei.text().then((text) => {
+      const warGithub = Z.quelle === "github";
+      try {
+        if (warGithub) {
+          // Inhalt übernehmen, Ziel bleibt GitHub: Speichern überschreibt die Datei dort
+          const modell = L.modellAusText(text);
+          Z.modell = modell;
+          geaendert();
+          melden("info", `„${datei.name}“ geladen. Mit „Speichern“ ersetzt sie die config.yaml auf GitHub.`);
+        } else {
+          textUebernehmen(text, "datei");
+          melden("info", `„${datei.name}“ geladen. Nicht mit GitHub verbunden – Änderungen lädst du unten als Datei herunter.`);
+        }
+        if (location.hash !== "#sportarten") location.hash = "#sportarten"; else zeige();
+      } catch (e) {
+        melden("fehler", e.message);
+      }
+      eingabe.value = "";
+    });
+  }
+
+  function leerAnfangen() {
+    textUebernehmen("", "neu");
+    melden("info", "Leere Einstellungen. Nicht mit GitHub verbunden – das Ergebnis lädst du unten als Datei herunter.");
+    if (location.hash !== "#sportarten") location.hash = "#sportarten"; else zeige();
+  }
+
+  // ================================================================== Sportarten
+
+  function sportReihenfolge() {
+    const liste = Z.modell.abschnitte.map((a) => ({ def: L.sportDef(a.schluessel), a }));
+    for (const def of L.sportarten()) if (!liste.some((x) => x.def === def)) liste.push({ def, a: null });
+    return liste;
+  }
+
+  function zeichneSportarten() {
+    datalisten();
+    const s = $("sportarten");
+    leeren(s);
+    s.append(el("h2", { id: "sportarten-titel" }, "Sportarten"),
+      el("p", { class: "einleitung" }, "Teams: alle Spiele dieser Mannschaften. Wettbewerbe: alle Spiele des Wettbewerbs – oder mit „Nur diese Länder“ bloß die Spiele bestimmter Länder."));
+    for (const { def, a } of sportReihenfolge()) s.append(def ? sportBlock(def, a) : eigeneSportart(a));
+    s.append(neueEigeneSportart());
+  }
+
+  function sportBlock(def, aStart) {
+    let a = aStart;
+    const holen = () => a || (a = L.abschnitt(Z.modell, def.schluessel));
+    const key = def.schluessel;
+    const hatInhalt = a && (a.teams.length || a.wettbewerbe.length);
+    const pausiert = a && !a.aktiv;
+    const kopf = el("header", { class: "sport-kopf" },
+      el("h3", {}, el("span", { class: "sport-emoji", "aria-hidden": "true" }, (a && a.emoji) || def.emoji), def.anzeigename));
+    if (!hatInhalt && !Z.eingerichtet.has(key)) {
+      kopf.append(el("button", { type: "button", class: "knopf", "aria-label": `${def.anzeigename} einrichten`, on: { click: () => {
+        Z.eingerichtet.add(key);
+        neuZeichnen(L.OHNE_TEAMS.includes(key) ? `wb-${key}` : `team-${key}`);
+      } } }, "Einrichten"));
+      return el("section", { class: "sport leer-sport", id: `sport-${key}`, "data-ort": `sport:${key}` }, kopf);
+    }
+    if (hatInhalt) {
+      const id = neueId("aktiv");
+      kopf.append(el("label", { class: "schalter", for: id },
+        el("input", { type: "checkbox", id, checked: !pausiert, on: { change: (ev) => { a.aktiv = ev.target.checked; geaendert(); neuZeichnen(); } } }),
+        "aktiv"));
+    }
+    const rumpf = el("div", { class: "sport-rumpf" });
+    if (!L.OHNE_TEAMS.includes(key)) rumpf.append(teamsBlock(def, a, holen));
+    rumpf.append(wettbewerbeBlock(def, a, holen));
+    if (key === "formel1") rumpf.append(sessionsBlock(a, holen));
+    rumpf.append(mehrBlock(def, a, holen));
+    return el("section", { class: `sport${pausiert ? " pausiert" : ""}`, id: `sport-${key}`, "data-ort": `sport:${key}` },
+      kopf,
+      pausiert ? el("p", { class: "sport-pause" }, "Pausiert: Die Einträge bleiben gespeichert, kommen aber nicht in den Kalender.") : null,
+      rumpf);
+  }
+
+  /** Zeile mit Name, Zusammenfassung, „Optionen“ und „Entfernen“; name/info sind Funktionen,
+   *  damit sich die Zusammenfassung beim Tippen in den Optionen gleich mitändert. */
+  function zeileMitOptionen(obj, { name, info, ort, beiEntfernen, optionen }) {
+    const offen = Z.offen.has(obj);
+    const optId = neueId("opt");
+    const nameKnoten = el("span", { class: "eintrag-name" });
+    const aktualisieren = () => {
+      leeren(nameKnoten);
+      nameKnoten.append(name());
+      const i = info();
+      if (i) nameKnoten.append(i);
+    };
+    aktualisieren();
+    const li = el("li", { class: "eintrag", "data-ort": ort },
+      el("div", { class: "eintrag-zeile" }, nameKnoten,
+        el("span", { class: "eintrag-knoepfe" },
+          el("button", { type: "button", class: "knopf-leise", "aria-expanded": String(offen), "aria-controls": optId,
+            on: { click: () => { if (offen) Z.offen.delete(obj); else Z.offen.add(obj); neuZeichnen(); } } }, offen ? "Schließen" : "Optionen"),
+          el("button", { type: "button", class: "knopf-entfernen", "aria-label": `${name()} entfernen`, on: { click: beiEntfernen } }, "Entfernen"))));
+    if (offen) li.append(el("div", { class: "optionen", id: optId }, optionen(aktualisieren)));
+    return li;
+  }
+
+  function minutenText(v) {
+    return v === null || v === undefined || v === "" ? "" : `${v} Min.`;
+  }
+
+  function teamInfo(t) {
+    const teile = [];
+    if (t.suche_in && t.suche_in.length) teile.push(`gesucht in ${t.suche_in.join(", ")}`);
+    if (t.erinnerung_minuten !== null && t.erinnerung_minuten !== "") teile.push(`Erinnerung ${minutenText(t.erinnerung_minuten)}`);
+    if (t.emoji) teile.push(`Emoji ${t.emoji}`);
+    return teile.length ? el("span", { class: "eintrag-info" }, teile.join(", ")) : null;
+  }
+
+  function teamsBlock(def, a, holen) {
+    const teams = a ? a.teams : [];
+    const key = def.schluessel;
+    const block = el("div", { class: "block" }, el("h4", {}, "Teams"));
+    if (teams.length) {
+      block.append(el("ul", { class: "eintraege" }, teams.map((t, i) => zeileMitOptionen(t, {
+        name: () => t.name, info: () => teamInfo(t), ort: `sport:${key}:team:${i}`,
+        beiEntfernen: () => { a.teams.splice(a.teams.indexOf(t), 1); geaendert(); neuZeichnen(`team-${key}`); },
+        optionen: (neu) => teamOptionen(def, a, t, neu),
+      }))));
+    } else {
+      block.append(el("p", { class: "leer" }, "Noch kein Team."));
+    }
+    const eingabe = el("input", { type: "text", placeholder: key === "fussball" ? "z. B. VfB Stuttgart" : "Teamname",
+      "aria-label": `Team für ${def.anzeigename} hinzufügen`, "data-fokus": `team-${key}`, autocomplete: "off", spellcheck: false });
+    block.append(el("form", { class: "hinzufuegen", on: { submit: (ev) => {
+      ev.preventDefault();
+      const n = eingabe.value.trim();
+      if (!n) return;
+      holen().teams.push(L.neuesTeam(n));
+      geaendert();
+      neuZeichnen(`team-${key}`);
+    } } }, eingabe, el("button", { type: "submit", class: "knopf" }, "Hinzufügen")));
+    const such = a && a.suche_in && a.suche_in.length ? a.suche_in : def.team_suche;
+    block.append(el("p", { class: "hilfe" }, `Gesucht in ${such.join(", ")}. Ändern unter „Mehr zu ${def.anzeigename}“ oder beim Team unter „Optionen“.`));
+    return block;
+  }
+
+  function kanonisch(sport, name) {
+    const w = L.wettbewerbFinden(sport, name);
+    return w ? w.name : name;
+  }
+
+  function teamOptionen(def, a, t, neu) {
+    const sportSuche = a.suche_in && a.suche_in.length ? a.suche_in : def.team_suche;
+    const gewaehlt = (t.suche_in && t.suche_in.length ? t.suche_in : sportSuche).map((n) => kanonisch(def.schluessel, n));
+    const codes = (t.suche_in || []).filter((n) => !L.wettbewerbFinden(def.schluessel, n));
+    return [
+      textFeld("Name", t.name, (v) => { if (v.trim()) t.name = v.trim(); neu(); }, { hilfe: "So, wie du das Team kennst. Nationalteams heißen wie das Land, z. B. Deutschland." }),
+      wahlListe("Spiele suchen in", def.wettbewerbe.map((w) => w.name), gewaehlt, (liste) => {
+        const alle = [...liste, ...codes];
+        const gleich = alle.length === sportSuche.length && alle.every((n) => sportSuche.some((s) => kanonisch(def.schluessel, s) === n));
+        t.suche_in = gleich ? null : alle;
+        neu();
+      }, { hilfe: `Ohne Änderung wie bei ${def.anzeigename}: ${sportSuche.join(", ")}. Für Nationalteams z. B. WM, EM, Nations League und Länderspiele wählen.` }),
+      el("div", { class: "felder-reihe" },
+        textFeld("Emoji", t.emoji, (v) => { t.emoji = v.trim() || null; neu(); }, { platzhalter: a.emoji || def.emoji }),
+        zahlFeld("Erinnerung (Min.)", t.erinnerung_minuten, (v) => { t.erinnerung_minuten = v; neu(); }, { min: 0, platzhalter: `wie ${def.anzeigename}` }),
+        zahlFeld("Dauer (Min.)", t.dauer_minuten, (v) => { t.dauer_minuten = v; }, { min: 1, platzhalter: def.dauer_minuten ? String(def.dauer_minuten) : "ganztägig" })),
+      extraListe(t.extra, "Option"),
+    ];
+  }
+
+  function wettbewerbInfo(def, w) {
+    const teile = [];
+    const k = L.wettbewerbFinden(def.schluessel, w.name);
+    if (k && k.name !== w.name) teile.push(`= ${k.name}`);
+    if (!k && L.istRohcode(w.name)) teile.push("Code");
+    const info = el("span", { class: "eintrag-info" });
+    if (w.nur.length && L.nurErlaubt(def.schluessel, w.name)) info.append(el("span", { class: "eintrag-info nur" }, `nur ${w.nur.join(", ")}`));
+    if (w.filter.length) teile.push(`nur mit: ${w.filter.join(", ")}`);
+    if (w.ohne.length) teile.push(`ohne: ${w.ohne.join(", ")}`);
+    if (teile.length) info.append(el("span", {}, teile.join("; ")));
+    return info.childNodes.length ? info : null;
+  }
+
+  function wettbewerbeBlock(def, a, holen) {
+    const liste = a ? a.wettbewerbe : [];
+    const key = def.schluessel;
+    const block = el("div", { class: "block" }, el("h4", {}, key === "darts" ? "Turniere" : "Wettbewerbe"));
+    if (liste.length) {
+      block.append(el("ul", { class: "eintraege" }, liste.map((w, i) => zeileMitOptionen(w, {
+        name: () => w.name, info: () => wettbewerbInfo(def, w), ort: `sport:${key}:wettbewerb:${i}`,
+        beiEntfernen: () => { a.wettbewerbe.splice(a.wettbewerbe.indexOf(w), 1); geaendert(); neuZeichnen(`wb-${key}`); },
+        optionen: (neu) => wettbewerbOptionen(def, a, w, neu),
+      }))));
+    } else {
+      block.append(el("p", { class: "leer" }, key === "darts" ? "Noch kein Turnier." : "Noch kein Wettbewerb."));
+    }
+    const vorhanden = new Set(liste.map((w) => kanonisch(key, w.name)));
+    const auswahl = el("select", { "aria-label": `${key === "darts" ? "Turnier" : "Wettbewerb"} für ${def.anzeigename} hinzufügen`, "data-fokus": `wb-${key}` },
+      el("option", { value: "" }, key === "darts" ? "Turnier wählen …" : "Wettbewerb wählen …"),
+      def.wettbewerbe.filter((w) => !vorhanden.has(w.name)).map((w) => el("option", { value: w.name }, w.name)),
+      el("option", { value: "__frei" }, key === "darts" ? "Anderes Turnier …" : "Code von ESPN oder TheSportsDB …"));
+    const frei = el("input", { type: "text", hidden: true, autocomplete: "off", spellcheck: false,
+      placeholder: key === "darts" ? "z. B. German Darts Grand Prix" : "z. B. espn:soccer/esp.2", "aria-label": "Name oder Code" });
+    auswahl.addEventListener("change", () => {
+      frei.hidden = auswahl.value !== "__frei";
+      if (!frei.hidden) frei.focus();
+    });
+    block.append(el("form", { class: "hinzufuegen", on: { submit: (ev) => {
+      ev.preventDefault();
+      const n = auswahl.value === "__frei" ? frei.value.trim() : auswahl.value;
+      if (!n) return;
+      holen().wettbewerbe.push(L.neuerWettbewerb(n));
+      geaendert();
+      neuZeichnen(`wb-${key}`);
+    } } }, el("div", { class: "auswahl-paar" }, auswahl, frei), el("button", { type: "submit", class: "knopf" }, "Hinzufügen")));
+    if (key === "darts") block.append(el("p", { class: "hilfe" }, "Die WM kommt Spiel für Spiel mit Uhrzeit, die anderen Turniere als ganze Turniertage."));
+    return block;
+  }
+
+  function wettbewerbOptionen(def, a, w, neu) {
+    const key = def.schluessel;
+    const teile = [];
+    const k = L.wettbewerbFinden(key, w.name);
+    if (!k) {
+      teile.push(textFeld(key === "darts" ? "Turniername" : "Name oder Code", w.name, (v) => { if (v.trim()) w.name = v.trim(); neu(); },
+        { hilfe: key === "darts" ? "Es kommen alle PDC-Turniere, deren Name das enthält." : "Wettbewerbe, die nicht eingebaut sind: espn:sport/liga oder thesportsdb:Nummer." }));
+    }
+    if (L.nurErlaubt(key, w.name)) {
+      const darts = key === "darts";
+      teile.push(chipsFeld(darts ? "Nur Spiele mit diesen Ländern oder Spielern" : "Nur Spiele mit diesen Ländern", w.nur,
+        (liste) => { w.nur = liste; neu(); },
+        { vorschlaege: "laender-liste", platzhalter: darts ? "z. B. Deutschland oder Gabriel Clemens" : "z. B. Deutschland",
+          ort: `sport:${key}:wettbewerb:${a.wettbewerbe.indexOf(w)}:nur`,
+          hilfe: darts ? "Leer = alle WM-Spiele. Die Nationalität kommt aus dem Spielplan von ran.de." :
+            "Leer = alle Spiele. Spiele, deren Gegner noch offen ist, kommen dazu, sobald die Paarung feststeht." }));
+    }
+    if (key !== "formel1") {
+      teile.push(chipsFeld("Nur Spiele mit diesen Wörtern im Namen", w.filter, (liste) => { w.filter = liste; neu(); },
+        { platzhalter: key === "darts" ? "z. B. Finals" : "z. B. Finale", hilfe: "Leer = keine Einschränkung." }));
+      teile.push(chipsFeld("Spiele mit diesen Wörtern weglassen", w.ohne, (liste) => { w.ohne = liste; neu(); }, { platzhalter: "z. B. Hinspiel" }));
+    }
+    teile.push(el("div", { class: "felder-reihe" },
+      textFeld("Emoji", w.emoji, (v) => { w.emoji = v.trim() || null; }, { platzhalter: a.emoji || def.emoji }),
+      zahlFeld("Erinnerung (Min.)", w.erinnerung_minuten, (v) => { w.erinnerung_minuten = v; }, { min: 0, platzhalter: `wie ${def.anzeigename}` }),
+      zahlFeld("Dauer (Min.)", w.dauer_minuten, (v) => { w.dauer_minuten = v; }, { min: 1, platzhalter: def.dauer_minuten ? String(def.dauer_minuten) : "ganztägig" })));
+    teile.push(extraListe(w.extra, "Option"));
+    return teile;
+  }
+
+  function sessionsBlock(a, holen) {
+    const gewaehlt = a && a.sessions ? a.sessions.map(L.sessionAnzeige) : D.standard_sessions;
+    return el("div", { class: "block", "data-ort": "sport:formel1:feld:sessions" },
+      wahlListe("Diese Sessions eintragen", D.sessions, gewaehlt, (liste) => { holen().sessions = liste; },
+        { hilfe: "Gilt für alle Rennwochenenden. Sprint und Sprint-Qualifying gibt es nur an Sprint-Wochenenden." }));
+  }
+
+  function mehrBlock(def, a, holen) {
+    const key = def.schluessel;
+    const e = Z.modell.einstellungen;
+    const d = el("details", { class: "mehr", open: Z.mehrOffen.has(key), "data-ort": `sport:${key}:feld` },
+      el("summary", {}, `Mehr zu ${def.anzeigename}`));
+    d.addEventListener("toggle", () => { if (d.open) Z.mehrOffen.add(key); else Z.mehrOffen.delete(key); });
+    d.append(el("div", { class: "felder-reihe" },
+      textFeld("Emoji", a && a.emoji, (v) => { holen().emoji = v.trim() || null; }, { platzhalter: def.emoji, nachAenderung: () => neuZeichnen() }),
+      zahlFeld("Dauer (Min.)", a && a.dauer_minuten, (v) => { holen().dauer_minuten = v; },
+        { min: 1, platzhalter: def.dauer_minuten ? String(def.dauer_minuten) : "ganztägig", ort: `sport:${key}:feld:dauer_minuten` }),
+      zahlFeld("Erinnerung (Min.)", a && a.erinnerung_minuten, (v) => { holen().erinnerung_minuten = v; },
+        { min: 0, platzhalter: `wie allgemein: ${e.erinnerung_minuten}`, ort: `sport:${key}:feld:erinnerung_minuten` }),
+      zahlFeld("Tage im Voraus", a && a.tage_voraus, (v) => { holen().tage_voraus = v; },
+        { min: 1, platzhalter: `wie allgemein: ${e.tage_voraus}`, ort: `sport:${key}:feld:tage_voraus` })));
+    if (["fussball", "american_football", "basketball", "eishockey", "baseball"].includes(key)) {
+      const wert = a && a.ohne_vorbereitung !== null ? a.ohne_vorbereitung : def.ohne_vorbereitung;
+      d.append(checkFeld("Vorbereitungs- und Testspiele weglassen", wert, (v) => { holen().ohne_vorbereitung = v; },
+        { hilfe: def.ohne_vorbereitung ? "Standard bei dieser Sportart: weglassen." : "Standard bei dieser Sportart: mitnehmen." }));
+    }
+    if (!L.OHNE_TEAMS.includes(key)) {
+      const gewaehlt = (a && a.suche_in && a.suche_in.length ? a.suche_in : def.team_suche).map((n) => kanonisch(key, n));
+      const codes = ((a && a.suche_in) || []).filter((n) => !L.wettbewerbFinden(key, n));
+      d.append(wahlListe("Teams suchen in", def.wettbewerbe.map((w) => w.name), gewaehlt, (liste) => {
+        const alle = [...liste, ...codes];
+        const gleich = alle.length === def.team_suche.length && alle.every((n) => def.team_suche.includes(n));
+        holen().suche_in = gleich ? null : alle;
+      }, { hilfe: `Standard: ${def.team_suche.join(", ")}.`, ort: `sport:${key}:feld:suche_in` }));
+    }
+    if (a) d.append(extraListe(a.extra, "Feld", `sport:${key}:extra`));
+    return d;
+  }
+
+  /** Unbekannte Einträge aus der Datei: anzeigen und entfernen lassen. */
+  function extraListe(extra, wort, ortPraefix) {
+    const schluessel = Object.keys(extra).filter((k) => k !== "__ungueltig");
+    if (!schluessel.length) return document.createDocumentFragment();
+    return el("div", { class: "feld" },
+      el("span", { class: "feld-titel" }, `Unbekannte Einträge in der Datei`),
+      el("ul", { class: "eintraege" }, schluessel.map((k) => el("li", { class: "eintrag", "data-ort": ortPraefix ? `${ortPraefix}:${k}` : null },
+        el("div", { class: "eintrag-zeile" },
+          el("span", { class: "eintrag-name" }, `${wort} „${k}“`, el("span", { class: "eintrag-info" }, kurzwert(extra[k]))),
+          el("span", { class: "eintrag-knoepfe" },
+            el("button", { type: "button", class: "knopf-entfernen", on: { click: () => { delete extra[k]; geaendert(); neuZeichnen(); } } }, "Entfernen")))))));
+  }
+
+  function kurzwert(v) {
+    const t = typeof v === "string" ? v : JSON.stringify(v);
+    return t.length > 60 ? `${t.slice(0, 57)} …` : t;
+  }
+
+  // Eigene Sportarten (nicht eingebaut, nur mit Codes)
+  function eigeneSportart(a) {
+    const key = a.schluessel;
+    const block = el("section", { class: `sport${a.aktiv ? "" : " pausiert"}`, id: `sport-${key}`, "data-ort": `sport:${key}` },
+      el("header", { class: "sport-kopf" }, el("h3", {}, el("span", { class: "sport-emoji", "aria-hidden": "true" }, a.emoji || "🏅"), a.rohname),
+        el("button", { type: "button", class: "knopf-entfernen", on: { click: () => {
+          Z.modell.abschnitte.splice(Z.modell.abschnitte.indexOf(a), 1);
+          geaendert();
+          neuZeichnen();
+        } } }, "Sportart entfernen")));
+    block.append(el("p", { class: "hilfe" }, "Nicht eingebaut: Wettbewerbe gehen hier nur als Code, z. B. espn:tennis/atp oder thesportsdb:4464."));
+    block.append(chipsFeld("Wettbewerbe (Codes)", a.wettbewerbe.map((w) => w.name), (liste) => {
+      a.wettbewerbe = liste.map((n) => a.wettbewerbe.find((w) => w.name === n) || L.neuerWettbewerb(n));
+    }, { platzhalter: "espn:sport/liga", ort: `sport:${key}:wettbewerb:0` }));
+    block.append(chipsFeld("Teams", a.teams.map((t) => t.name), (liste) => {
+      a.teams = liste.map((n) => a.teams.find((t) => t.name === n) || L.neuesTeam(n));
+    }, { platzhalter: "Teamname", ort: `sport:${key}:team:0` }));
+    block.append(chipsFeld("Teams suchen in (Codes)", a.suche_in || [], (liste) => { a.suche_in = liste.length ? liste : null; },
+      { platzhalter: "espn:sport/liga", ort: `sport:${key}:feld:suche_in` }));
+    block.append(el("div", { class: "felder-reihe" },
+      textFeld("Emoji", a.emoji, (v) => { a.emoji = v.trim() || null; }, { platzhalter: "🏅", nachAenderung: () => neuZeichnen() }),
+      zahlFeld("Dauer (Min.)", a.dauer_minuten, (v) => { a.dauer_minuten = v; }, { min: 1, platzhalter: "120" })));
+    block.append(extraListe(a.extra, "Feld", `sport:${key}:extra`));
+    return block;
+  }
+
+  function neueEigeneSportart() {
+    const name = el("input", { type: "text", placeholder: "z. B. tennis", "aria-label": "Name der Sportart", autocomplete: "off", spellcheck: false, "data-fokus": "eigene-sportart" });
+    return el("details", { class: "mehr" }, el("summary", {}, "Weitere Sportart mit eigenen Codes"),
+      el("p", { class: "hilfe" }, "Für Sportarten, die das Programm nicht eingebaut hat. Die Wettbewerbe brauchst du dann als Code von ESPN oder TheSportsDB."),
+      el("form", { class: "hinzufuegen", on: { submit: (ev) => {
+        ev.preventDefault();
+        const n = name.value.trim();
+        if (!n) return;
+        if (L.sportartFinden(n)) {
+          melden("info", `„${n}“ ist eingebaut – du findest die Sportart oben in der Liste.`);
+          return;
+        }
+        const schluessel = L.normalisieren(n).replace(/ /g, "_");
+        if (!Z.modell.abschnitte.some((x) => x.schluessel === schluessel)) {
+          const a = L.abschnitt(Z.modell, schluessel);
+          a.rohname = n;
+        }
+        geaendert();
+        neuZeichnen();
+      } } }, name, el("button", { type: "submit", class: "knopf" }, "Anlegen")));
+  }
+
+  // ================================================================== Allgemein
+
+  function zeichneAllgemein() {
+    datalisten();
+    const s = $("allgemein");
+    leeren(s);
+    const e = Z.modell.einstellungen;
+    const standard = D.standard;
+    const beispiel = el("p", { class: "beispiel", "aria-live": "polite" });
+    const beispielZeigen = () => { beispiel.textContent = `So sieht ein Titel aus: ${L.titelBeispiel(e, "fussball")}`; };
+    beispielZeigen();
+    const titelFeld = textFeld("Titel der Termine", e.titel, (v) => { e.titel = v; beispielZeigen(); }, { ort: "allgemein:titel" });
+    const titelEingabe = titelFeld.querySelector("input");
+    const platzhalter = el("div", { class: "platzhalter-knoepfe", "aria-label": "Platzhalter einfügen" },
+      D.titel_felder.map((f) => el("button", { type: "button", class: "knopf-klein", on: { click: () => {
+        const pos = titelEingabe.selectionStart !== null ? titelEingabe.selectionStart : titelEingabe.value.length;
+        const v = titelEingabe.value;
+        titelEingabe.value = `${v.slice(0, pos)}{${f}}${v.slice(pos)}`;
+        titelEingabe.dispatchEvent(new Event("input"));
+        titelEingabe.focus();
+        titelEingabe.setSelectionRange(pos + f.length + 2, pos + f.length + 2);
+      } } }, `{${f}}`)));
+    titelFeld.append(platzhalter,
+      el("p", { class: "hilfe" }, "{emoji} Sportart, {name} Heim – Gast, {heim}, {gast}, {wettbewerb}, {runde}, {tv} Sender. Leere Klammern fallen weg, wenn es keinen Sender gibt."),
+      beispiel);
+
+    const tvWahl = String(e.tv_programm).trim() === String(standard.tv_programm) ? "standard"
+      : ["", "aus", "nein", "false", "no"].includes(String(e.tv_programm).trim().toLowerCase()) ? "aus" : "eigen";
+    const eigenesProgramm = textFeld("Adresse oder Datei des TV-Programms (XMLTV)", tvWahl === "eigen" ? e.tv_programm : "",
+      (v) => { e.tv_programm = v.trim(); }, { platzhalter: "https://…/programm.xml.gz", ort: "allgemein:tv_programm" });
+    eigenesProgramm.hidden = tvWahl !== "eigen";
+
+    const erweitert = el("details", { class: "mehr", open: Z.erweitertOffen },
+      el("summary", {}, "Erweitert"),
+      textFeld("iCloud-Adresse", e.icloud_url, (v) => { e.icloud_url = v.trim(); },
+        { ort: "allgemein:icloud_url", platzhalter: standard.icloud_url, pruefen: L.caldavErlaubt,
+          hilfe: "Nur iCloud-Adressen (https://…icloud.com): Dorthin geht dein App-Passwort. Normalerweise nicht ändern." }),
+      textFeld("TheSportsDB-Schlüssel", e.thesportsdb_schluessel, (v) => { e.thesportsdb_schluessel = v.trim() || standard.thesportsdb_schluessel; },
+        { ort: "allgemein:thesportsdb_schluessel", platzhalter: standard.thesportsdb_schluessel, hilfe: "Ein eigener Premium-Schlüssel macht Handball und Darts schneller. 123 ist der kostenlose." }),
+      zahlFeld("Zwischenspeicher (Stunden)", e.cache_stunden, (v) => { e.cache_stunden = v; },
+        { min: 0, schritt: 0.5, leer: () => standard.cache_stunden, ort: "allgemein:cache_stunden", hilfe: "So lange merkt sich das Programm Antworten von TheSportsDB." }));
+    erweitert.addEventListener("toggle", () => { Z.erweitertOffen = erweitert.open; });
+
+    s.append(
+      el("h2", { id: "allgemein-titel" }, "Allgemein"),
+      el("p", { class: "einleitung" }, "Gilt für alle Sportarten, solange du dort nichts anderes einstellst."),
+      gruppe("Kalender",
+        textFeld("Name des Kalenders", e.kalender_name, (v) => { e.kalender_name = v; }, { ort: "allgemein:kalender_name", hilfe: "So heißt er in iCloud. Gibt es ihn noch nicht, legt das Programm ihn an." }),
+        checkFeld("In iCloud eintragen", e.icloud, (v) => { e.icloud = v; }, { ort: "allgemein:icloud", hilfe: "Aus: Das Programm schreibt nur die Datei darunter." }),
+        textFeld("Zusätzlich als Datei speichern", e.ics_datei, (v) => { e.ics_datei = v.trim(); },
+          { ort: "allgemein:ics_datei", platzhalter: "leer = keine Datei", hilfe: "Nur beim Start auf dem eigenen Rechner nützlich; auf GitHub verschwindet die Datei nach dem Lauf." })),
+      gruppe("Zeitraum",
+        el("div", { class: "felder-reihe" },
+          zahlFeld("Tage im Voraus", e.tage_voraus, (v) => { e.tage_voraus = v; }, { min: 1, leer: () => standard.tage_voraus, ort: "allgemein:tage_voraus" }),
+          zahlFeld("Tage zurück", e.tage_zurueck, (v) => { e.tage_zurueck = v; }, { min: 0, leer: () => standard.tage_zurueck, ort: "allgemein:tage_zurueck" })),
+        el("p", { class: "hilfe" }, "Kürzlich gespielte Spiele werden noch aktualisiert, ältere bleiben, wie sie sind.")),
+      gruppe("Termine",
+        zahlFeld("Erinnerung vor Spielbeginn (Min.)", e.erinnerung_minuten, (v) => { e.erinnerung_minuten = v; },
+          { min: 0, leer: () => standard.erinnerung_minuten, ort: "allgemein:erinnerung_minuten", hilfe: "0 = keine Erinnerung." }),
+        titelFeld,
+        radioFeld("Endstände", [["aus", "Nicht eintragen"], ["beschreibung", "In die Beschreibung"], ["titel", "In den Titel – Achtung, Spoiler"]],
+          String(e.ergebnisse).trim().toLowerCase() || "aus", (v) => { e.ergebnisse = v; }, { ort: "allgemein:ergebnisse", danach: beispielZeigen })),
+      gruppe("Sender",
+        checkFeld("Sender in den Termin schreiben", e.tv, (v) => { e.tv = v; beispielZeigen(); },
+          { ort: "allgemein:tv", hilfe: "Zum Beispiel „📺 Sky Sport – Sky Sport Bundesliga 4“, bei US-Sport zuerst „📺 USA: CBS“." }),
+        radioFeld("TV-Programm", [["standard", "Freies deutsches TV-Programm (Standard)"], ["aus", "Keins – nur die US-Sender"], ["eigen", "Eigene Adresse oder Datei"]],
+          tvWahl, (v) => {
+            if (v === "standard") e.tv_programm = standard.tv_programm;
+            else if (v === "aus") e.tv_programm = "aus";
+            else e.tv_programm = eigenesProgramm.querySelector("input").value.trim() || "";
+          }, { danach: (v) => { eigenesProgramm.hidden = v !== "eigen"; if (v === "eigen") eigenesProgramm.querySelector("input").focus(); } }),
+        eigenesProgramm),
+      gruppe("Zeitzone",
+        textFeld("Zeitzone", e.zeitzone, (v) => { e.zeitzone = v.trim(); },
+          { ort: "allgemein:zeitzone", liste: "zonen-liste", pruefen: (v) => { try { new Intl.DateTimeFormat("de", { timeZone: v.trim() }); return true; } catch (x) { return false; } },
+            hilfe: "Für ganztägige Einträge und das Protokoll, z. B. Europe/Berlin." })),
+      erweitert,
+      extraListe(e.extra, "Einstellung", "allgemein:extra"));
+  }
+
+  // ================================================================== Eigene Kalender
+
+  function zeichneKalender() {
+    const s = $("kalender");
+    leeren(s);
+    const liste = Z.modell.eigene_kalender;
+    s.append(el("h2", { id: "kalender-titel" }, "Eigene Kalender"),
+      el("p", { class: "einleitung" }, "Jeder Kalender mit ICS- oder webcal-Adresse, etwa vom Verein oder für MotoGP. Seine Termine kommen mit in deinen Sportkalender."));
+    if (!liste.length) s.append(el("p", { class: "leer" }, "Noch kein eigener Kalender."));
+    liste.forEach((k, i) => {
+      s.append(el("div", { class: "gruppe", "data-ort": `kalender:${i}` },
+        el("h3", {}, k.name || "Neuer Kalender"),
+        textFeld("Name", k.name, (v) => { k.name = v.trim(); }, { nachAenderung: () => neuZeichnen(), fokus: `kalender-${i}` }),
+        textFeld("Adresse", k.url, (v) => { k.url = v.trim(); }, { typ: "url", platzhalter: "webcal://… oder https://….ics", hilfe: "Meist unter „Kalender abonnieren“ zu finden." }),
+        chipsFeld("Nur Termine mit diesen Wörtern im Titel", k.filter, (l) => { k.filter = l; }, { platzhalter: "z. B. Rennen", hilfe: "Leer = alle Termine." }),
+        chipsFeld("Termine mit diesen Wörtern weglassen", k.ohne, (l) => { k.ohne = l; }, { platzhalter: "z. B. Training" }),
+        el("div", { class: "felder-reihe" },
+          textFeld("Emoji", k.emoji, (v) => { k.emoji = v.trim() || null; }, { platzhalter: "🏅" }),
+          zahlFeld("Dauer (Min.)", k.dauer_minuten, (v) => { k.dauer_minuten = v; }, { min: 1, platzhalter: "120" }),
+          zahlFeld("Erinnerung (Min.)", k.erinnerung_minuten, (v) => { k.erinnerung_minuten = v; }, { min: 0, platzhalter: "wie allgemein" }),
+          zahlFeld("Tage im Voraus", k.tage_voraus, (v) => { k.tage_voraus = v; }, { min: 1, platzhalter: "wie allgemein" })),
+        extraListe(k.extra, "Feld"),
+        el("div", { class: "knoepfe" }, el("button", { type: "button", class: "knopf-entfernen", on: { click: () => {
+          liste.splice(liste.indexOf(k), 1);
+          geaendert();
+          neuZeichnen();
+        } } }, `${k.name || "Kalender"} entfernen`))));
+    });
+    s.append(el("div", { class: "knoepfe" }, el("button", { type: "button", class: "knopf", on: { click: () => {
+      liste.push(L.neuerKalender());
+      geaendert();
+      neuZeichnen(`kalender-${liste.length - 1}`);
+    } } }, "Kalender hinzufügen")));
+  }
+
+  // ================================================================== Datei
+
+  function diffAnsicht(alt, neu) {
+    const zeilen = L.zeilenDiff(alt, neu);
+    const zeigen = new Array(zeilen.length).fill(false);
+    zeilen.forEach((z, i) => {
+      if (z.art !== " ") for (let j = Math.max(0, i - 2); j <= Math.min(zeilen.length - 1, i + 2); j++) zeigen[j] = true;
+    });
+    const pre = el("pre", { class: "diff" });
+    let luecke = false;
+    zeilen.forEach((z, i) => {
+      if (!zeigen[i]) {
+        if (!luecke) pre.append(el("span", { class: "luecke" }, "  …"));
+        luecke = true;
+        return;
+      }
+      luecke = false;
+      pre.append(el("span", { class: z.art === "+" ? "plus" : z.art === "-" ? "minus" : "" }, `${z.art} ${z.text}`));
+    });
+    return pre;
+  }
+
+  function zeichneDatei() {
+    const s = $("datei");
+    leeren(s);
+    const dateiWahl = el("input", { type: "file", accept: ".yaml,.yml,text/yaml,text/plain", hidden: true, on: { change: () => dateiOeffnen(dateiWahl) } });
+    s.append(el("h2", { id: "datei-titel" }, "Datei"),
+      el("p", { class: "einleitung" }, `So steht alles in der ${V.pfad || "config.yaml"}. Die Kommentare darin schreibt die Website.`));
+    if (Z.modell.lesehinweise.length) {
+      s.append(gruppe("Beim Laden aufgefallen", el("ul", {}, Z.modell.lesehinweise.map((h) => el("li", {}, h)))));
+    }
+    const g = gruppe("Ungespeicherte Änderungen");
+    if (Z.yaml === Z.basis) g.append(el("p", { class: "leer" }, "Keine – alles ist gespeichert."));
+    else g.append(diffAnsicht(Z.basis, Z.yaml));
+    if (Z.original && Z.original !== Z.basis) {
+      g.append(el("p", { class: "hilfe" }, "Die Datei hatte bisher eine andere Form. Beim Speichern schreibt die Website sie neu – gleicher Inhalt, eigene Kommentare von dir fallen dabei weg."));
+    }
+    s.append(g,
+      el("details", { class: "mehr" }, el("summary", {}, "Ganze Datei anzeigen"),
+        el("pre", { class: "ganze-datei" }, Z.yaml.replace(/\n$/, "").split("\n").map((z) => el("span", {}, z || " ")))),
+      el("div", { class: "knoepfe" },
+        el("button", { type: "button", class: "knopf", on: { click: herunterladen } }, "Datei herunterladen"),
+        el("button", { type: "button", class: "knopf", on: { click: () => dateiWahl.click() } }, "Andere Datei öffnen"),
+        dateiWahl));
+  }
+
+  function herunterladen() {
+    const url = URL.createObjectURL(new Blob([Z.yaml], { type: "text/yaml;charset=utf-8" }));
+    const a = el("a", { href: url, download: (V.pfad || "config.yaml").split("/").pop() });
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+    if (Z.quelle !== "github") {
+      Z.basis = Z.yaml;
+      zeichneTafel();
+    }
+  }
+
+  // ================================================================== Verbindung und Läufe
+
+  function zeitText(iso) {
+    const d = new Date(iso);
+    const heute = new Date();
+    const gestern = new Date(heute.getFullYear(), heute.getMonth(), heute.getDate() - 1);
+    const uhr = d.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
+    if (d.toDateString() === heute.toDateString()) return `heute ${uhr}`;
+    if (d.toDateString() === gestern.toDateString()) return `gestern ${uhr}`;
+    return `${d.toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit" })} ${uhr}`;
+  }
+
+  function laufStand(l) {
+    if (l.status !== "completed") return { text: l.status === "in_progress" ? "läuft gerade" : "wartet auf den Start", art: "" };
+    return ({
+      success: { text: "erfolgreich", art: "ok" }, failure: { text: "fehlgeschlagen", art: "fehler" },
+      cancelled: { text: "abgebrochen", art: "" }, timed_out: { text: "Zeit überschritten", art: "fehler" },
+      skipped: { text: "übersprungen", art: "" }, startup_failure: { text: "startete nicht", art: "fehler" },
+    })[l.conclusion] || { text: l.conclusion || "beendet", art: "" };
+  }
+
+  const ANLASS = { push: "nach dem Speichern", schedule: "regelmäßig", workflow_dispatch: "von Hand" };
+
+  async function laeufeAktualisieren() {
+    if (Z.quelle !== "github") return;
+    try {
+      Z.laeufe = await laeufeHolen();
+      Z.laeufeFehler = "";
+    } catch (e) {
+      Z.laeufeFehler = e.message;
+    }
+    zeichneTafel();
+    if (aktiverBereich() === "verbindung") zeichneVerbindung();
+  }
+
+  function beobachten(ziel) {
+    const b = Object.assign({ start: Date.now(), lauf: null, fertig: false }, ziel);
+    Z.beobachtung = b;
+    const schritt = async () => {
+      if (Z.beobachtung !== b) return;
+      await laeufeAktualisieren();
+      const laeufe = Z.laeufe || [];
+      b.lauf = b.art === "push"
+        ? laeufe.find((l) => l.head_sha === b.commit)
+        : laeufe.find((l) => l.event === "workflow_dispatch" && Date.parse(l.created_at) >= b.seit - 60000);
+      if (b.lauf && b.lauf.status === "completed") {
+        b.fertig = true;
+        const st = laufStand(b.lauf);
+        if (st.art === "ok") melden("ok", b.art === "push" ? "Gespeichert und Kalender aktualisiert." : "Lauf fertig.");
+        else melden("fehler", `Der Lauf ist ${st.text}. Was passiert ist, steht im Protokoll.`,
+          [el("a", { href: b.lauf.html_url, target: "_blank", rel: "noopener noreferrer", class: "knopf" }, "Protokoll ansehen")]);
+        zeichneTafel();
+        return;
+      }
+      if (Date.now() - b.start > 8 * 60000) {
+        b.fertig = true;
+        if (!b.lauf) b.keinLauf = true;
+        zeichneTafel();
+        return;
+      }
+      zeichneTafel();
+      setTimeout(schritt, b.lauf ? 6000 : 4000);
+    };
+    setTimeout(schritt, 2500);
+  }
+
+  async function starten(befehl, knopf) {
+    knopf.disabled = true;
+    try {
+      const seit = Date.now();
+      await laufStarten(befehl);
+      melden("info", ({ sync: "Kalender-Lauf gestartet. Das dauert meist ein bis zwei Minuten.",
+        "tv-check": "Senderprüfung gestartet. Das Ergebnis steht danach im Protokoll des Laufs.",
+        vorschau: "Vorschau gestartet. Die Liste der Termine steht danach im Protokoll des Laufs." })[befehl]);
+      beobachten({ art: "dispatch", seit });
+    } catch (e) {
+      melden("fehler", e.message);
+    } finally {
+      knopf.disabled = false;
+    }
+  }
+
+  function zeichneVerbindung() {
+    const s = $("verbindung");
+    leeren(s);
+    s.append(el("h2", { id: "verbindung-titel" }, "Verbindung"));
+    if (Z.quelle === "github") {
+      const { besitzer, name } = repoTeile();
+      s.append(el("p", { class: "einleitung" }, "Verbunden mit ",
+        el("a", { href: `https://github.com/${besitzer}/${name}`, target: "_blank", rel: "noopener noreferrer" }, V.repo),
+        `, Zweig „${V.zweig}“, Datei „${V.pfad}“.`));
+      const knoepfe = [
+        ["sync", "Kalender jetzt aktualisieren", "knopf knopf-haupt"],
+        ["tv-check", "Senderprüfung starten", "knopf"],
+        ["vorschau", "Vorschau starten", "knopf"],
+      ].map(([befehl, text, klasse]) => {
+        const k = el("button", { type: "button", class: klasse }, text);
+        k.addEventListener("click", () => starten(befehl, k));
+        return k;
+      });
+      const liste = Z.laeufeFehler ? el("p", { class: "leer" }, Z.laeufeFehler)
+        : !Z.laeufe ? el("p", { class: "leer" }, "Wird geladen …")
+          : !Z.laeufe.length ? el("p", { class: "leer" }, "Noch keine Läufe.")
+            : el("ul", { class: "laeufe" }, Z.laeufe.map((l) => {
+              const st = laufStand(l);
+              return el("li", {},
+                el("span", { class: `lauf-stand ${st.art}` }, st.text),
+                el("span", { class: "lauf-zeit" }, zeitText(l.created_at)),
+                el("span", {}, l.display_title || ANLASS[l.event] || l.event),
+                el("a", { href: l.html_url, target: "_blank", rel: "noopener noreferrer" }, "Protokoll"));
+            }));
+      s.append(gruppe("Kalender-Läufe",
+        el("p", { class: "hilfe" }, "GitHub aktualisiert den Kalender alle vier Stunden und nach jedem Speichern. Die Senderprüfung zeigt im Protokoll, welche Sender für die nächsten sieben Tage gefunden wurden."),
+        el("div", { class: "knoepfe" }, knoepfe),
+        liste,
+        el("div", { class: "knoepfe" }, el("button", { type: "button", class: "knopf-leise", on: { click: laeufeAktualisieren } }, "Liste aktualisieren"))));
+    } else {
+      s.append(el("p", { class: "einleitung" }, "Nicht mit GitHub verbunden. Deine Änderungen kannst du unten als Datei herunterladen."),
+        el("div", { class: "knoepfe" }, el("button", { type: "button", class: "knopf knopf-haupt", on: { click: () => {
+          if (geaendertSeitBasis() && !window.confirm("Ungespeicherte Änderungen gehen verloren. Trotzdem mit GitHub verbinden?")) return;
+          trennen();
+        } } }, "Mit GitHub verbinden")));
+    }
+
+    const repo = textFeld("Repository", V.repo, (v) => { V.repo = v.trim(); }, { platzhalter: "nutzer/sportkalender" });
+    const zweig = textFeld("Zweig", V.zweig, (v) => { V.zweig = v.trim(); }, { platzhalter: "Standard-Zweig des Repositorys" });
+    const pfad = textFeld("Datei", V.pfad, (v) => { V.pfad = v.trim() || "config.yaml"; }, { platzhalter: "config.yaml" });
+    const wf = textFeld("Workflow-Datei", V.workflow, (v) => { V.workflow = v.trim() || "sportkalender.yml"; }, { platzhalter: "sportkalender.yml" });
+    s.append(el("details", { class: "mehr" }, el("summary", {}, "Repository, Zweig und Dateien"),
+      repo, zweig, pfad, wf,
+      el("div", { class: "knoepfe" }, el("button", { type: "button", class: "knopf", on: { click: async () => {
+        if (geaendertSeitBasis() && !window.confirm("Ungespeicherte Änderungen gehen verloren. Trotzdem neu laden?")) return;
+        verbindungMerken();
+        if (!V.token) { trennen(); return; }
+        try { await verbindenUndLaden(); } catch (e) { melden("fehler", e.message); }
+      } } }, "Übernehmen und neu laden"))));
+
+    s.append(gruppe("Token",
+      el("p", {}, !V.token ? "Kein Token gespeichert." : V.merken ? "Gemerkt auf diesem Gerät." : "Gemerkt, bis du diesen Tab schließt."),
+      el("div", { class: "knoepfe" },
+        el("button", { type: "button", class: "knopf", on: { click: () => {
+          tokenSetzen("", false);
+          melden("info", "Token vergessen. Zum Speichern brauchst du wieder einen.");
+          zeichneVerbindung();
+        } } }, "Token vergessen"),
+        el("a", { class: "knopf", href: tokenLink(), target: "_blank", rel: "noopener noreferrer" }, "Neuen Token erstellen")),
+      el("p", { class: "hilfe" }, "Läuft der Token ab, erstellst du einfach einen neuen und verbindest dich damit.")));
+  }
+
+  function trennen() {
+    Z.modell = null;
+    Z.quelle = null;
+    Z.beobachtung = null;
+    melden("", "");
+    if (location.hash) location.hash = ""; else zeige();
+    zeige();
+  }
+
+  // ================================================================== Anzeigetafel
+
+  function laufZeile() {
+    const z = $("tafel-lauf");
+    leeren(z);
+    if (Z.quelle !== "github") {
+      z.textContent = "Nicht mit GitHub verbunden";
+      return;
+    }
+    const b = Z.beobachtung;
+    if (b && !b.fertig) {
+      z.append(b.lauf ? `Kalender-Lauf ${laufStand(b.lauf).text} …` : "GitHub startet den Kalender-Lauf …");
+      return;
+    }
+    if (b && b.keinLauf) {
+      z.append("Kein Lauf gestartet – liegt die neue Workflow-Datei im Repository?");
+      return;
+    }
+    const l = Z.laeufe && Z.laeufe[0];
+    if (!l) {
+      z.append(Z.laeufeFehler ? "Läufe nicht lesbar – mehr unter „Verbindung“" : "");
+      return;
+    }
+    const st = laufStand(l);
+    z.append(`Letzter Lauf ${zeitText(l.created_at)}: ${st.text} `, el("a", { href: l.html_url, target: "_blank", rel: "noopener noreferrer" }, "Protokoll"));
+  }
+
+  function zeichneTafel() {
+    const t = $("tafel");
+    t.hidden = !Z.modell;
+    if (!Z.modell) return;
+    const { fehler, hinweise } = Z.pruefung;
+    const offen = geaendertSeitBasis();
+    $("tafel-text").textContent = Z.beschaeftigt ? "Speichert …" : offen ? "Nicht gespeichert"
+      : Z.quelle === "github" ? "Alles gespeichert" : "Unverändert";
+    laufZeile();
+    for (const [farbe, liste, wort] of [["rot", fehler, ["Fehler", "Fehler"]], ["gelb", hinweise, ["Hinweis", "Hinweise"]]]) {
+      const k = $(`karte-${farbe}`);
+      k.hidden = !liste.length;
+      k.querySelector(".karte-zahl").textContent = String(liste.length);
+      k.setAttribute("aria-label", `${liste.length} ${liste.length === 1 ? wort[0] : wort[1]} anzeigen`);
+      k.setAttribute("aria-expanded", String(Z.liste === farbe));
+    }
+    const knopf = $("speichern");
+    knopf.textContent = Z.quelle === "github" ? "Speichern" : "Datei herunterladen";
+    knopf.disabled = Z.beschaeftigt || !!fehler.length || (Z.quelle === "github" && !offen);
+    knopf.title = fehler.length ? "Erst die roten Karten beheben" : "";
+    zeichneKartenliste();
+  }
+
+  function zeichneKartenliste() {
+    const box = $("tafel-liste");
+    leeren(box);
+    const liste = Z.liste === "rot" ? Z.pruefung.fehler : Z.liste === "gelb" ? Z.pruefung.hinweise : [];
+    if (!Z.liste || !liste.length) {
+      box.hidden = true;
+      return;
+    }
+    box.append(el("ul", {}, liste.map((p) => el("li", { class: Z.liste },
+      el("span", { class: "karte-form", "aria-hidden": "true" }),
+      el("span", {}, p.text),
+      p.ort ? el("button", { type: "button", on: { click: () => zeigen(p.ort) } }, "Zeigen") : null))));
+    box.hidden = false;
+  }
+
+  function ortText(ort) {
+    if (ort.bereich === "allgemein") return ort.feld ? `allgemein:${ort.feld}` : ort.extra ? `allgemein:extra:${ort.extra}` : "allgemein";
+    if (ort.bereich === "sport") {
+      if (ort.art) return `sport:${ort.sport}:${ort.art}:${ort.index}`;
+      if (ort.feld) return `sport:${ort.sport}:feld:${ort.feld}`;
+      if (ort.extra) return `sport:${ort.sport}:extra:${ort.extra}`;
+      return ort.sport ? `sport:${ort.sport}` : "";
+    }
+    if (ort.bereich === "kalender") return `kalender:${ort.index}`;
+    return "";
+  }
+
+  function zeigen(ort) {
+    const ziel = { allgemein: "allgemein", sport: "sportarten", kalender: "kalender", datei: "datei" }[ort.bereich] || "sportarten";
+    if (ort.bereich === "sport") {
+      const a = Z.modell.abschnitte.find((x) => x.schluessel === ort.sport);
+      if (a && ort.art) {
+        const obj = a[ort.art === "team" ? "teams" : "wettbewerbe"][ort.index];
+        if (obj) Z.offen.add(obj);
+      }
+      if (ort.feld && ort.feld !== "sessions") Z.mehrOffen.add(ort.sport);
+      if (ort.extra) Z.mehrOffen.add(ort.sport);
+    }
+    if (ort.bereich === "allgemein" && (["icloud_url", "thesportsdb_schluessel", "cache_stunden"].includes(ort.feld))) Z.erweitertOffen = true;
+    Z.liste = null;
+    if (location.hash !== `#${ziel}`) location.hash = `#${ziel}`;
+    zeige();
+    let schluessel = ortText(ort);
+    let knoten = null;
+    while (schluessel && !(knoten = document.querySelector(`[data-ort="${schluessel}"]`))) {
+      schluessel = schluessel.split(":").slice(0, -1).join(":");
+    }
+    if (!knoten) return;
+    const ruhig = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    knoten.scrollIntoView({ behavior: ruhig ? "auto" : "smooth", block: "center" });
+    knoten.classList.add("markiert");
+    setTimeout(() => knoten.classList.remove("markiert"), 2500);
+    const feld = knoten.querySelector("input, select, button");
+    if (feld) feld.focus({ preventScroll: true });
+  }
+
+  for (const farbe of ["rot", "gelb"]) {
+    $(`karte-${farbe}`).addEventListener("click", () => {
+      Z.liste = Z.liste === farbe ? null : farbe;
+      zeichneTafel();
+    });
+  }
+
+  $("speichern").addEventListener("click", async () => {
+    if (!Z.modell || Z.pruefung.fehler.length) return;
+    if (Z.quelle !== "github") {
+      herunterladen();
+      return;
+    }
+    await speichern(false);
+  });
+
+  async function speichern(ueberschreiben) {
+    Z.beschaeftigt = true;
+    zeichneTafel();
+    const text = Z.yaml;
+    try {
+      if (ueberschreiben) Z.sha = (await dateiHolen()).sha;
+      const { sha, commit } = await dateiSpeichern(text, Z.sha);
+      Z.sha = sha;
+      Z.basis = text;
+      Z.original = text;
+      melden("ok", "Gespeichert. GitHub aktualisiert jetzt den Kalender – den Stand siehst du unten.");
+      beobachten({ art: "push", commit });
+    } catch (e) {
+      if (e.message === "KONFLIKT") {
+        melden("fehler", "Die Datei wurde inzwischen auf GitHub geändert, zum Beispiel direkt auf github.com.", [
+          el("button", { type: "button", class: "knopf", on: { click: async () => {
+            try { await verbindenUndLaden(); } catch (x) { melden("fehler", x.message); }
+          } } }, "Neu laden (deine Änderungen hier gehen verloren)"),
+          el("button", { type: "button", class: "knopf", on: { click: () => speichern(true) } }, "Trotzdem meine Fassung speichern"),
+        ]);
+      } else {
+        melden("fehler", e.message);
+      }
+    } finally {
+      Z.beschaeftigt = false;
+      zeichneTafel();
+      if (aktiverBereich() === "datei") zeichneDatei();
+    }
+  }
+
+  window.addEventListener("beforeunload", (ev) => {
+    if (geaendertSeitBasis()) {
+      ev.preventDefault();
+      ev.returnValue = "";
+    }
+  });
+
+  // ================================================================== Start der Seite
+
+  zeige();
+  if (V.token && V.repo) {
+    melden("info", `Verbindet mit ${V.repo} …`);
+    verbindenUndLaden().catch((e) => {
+      melden("fehler", e.message);
+      zeige();
+    });
+  }
+})();
+</script>
+</body>
+</html>
