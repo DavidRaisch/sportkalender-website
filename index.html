@@ -1590,7 +1590,7 @@ input[type="checkbox"], input[type="radio"] {
     return (d && d.workflow_runs) || [];
   }
 
-  async function laufStarten(befehl) {
+  async function laufStarten() {
     await api(`${workflowPfad()}/dispatches`, { methode: "POST", wofuer: "lauf", koerper: { ref: V.zweig } });
   }
 
@@ -2508,14 +2508,14 @@ input[type="checkbox"], input[type="radio"] {
     setTimeout(schritt, 2500);
   }
 
-  async function starten(befehl, knopf) {
+  async function starten(knopf) {
     knopf.disabled = true;
     try {
       const seit = Date.now();
-      await laufStarten(befehl);
+      await laufStarten();
       melden("info", ({ sync: "Kalender-Lauf gestartet. Das dauert meist ein bis zwei Minuten.",
         "tv-check": "Senderprüfung gestartet. Das Ergebnis steht danach im Protokoll des Laufs.",
-        vorschau: "Vorschau gestartet. Die Liste der Termine steht danach im Protokoll des Laufs." })[befehl]);
+        vorschau: "Vorschau gestartet. Die Liste der Termine steht danach im Protokoll des Laufs." }));
       beobachten({ art: "dispatch", seit });
     } catch (e) {
       melden("fehler", e.message);
@@ -2537,9 +2537,9 @@ input[type="checkbox"], input[type="radio"] {
         ["sync", "Kalender jetzt aktualisieren", "knopf knopf-haupt"],
         ["tv-check", "Senderprüfung starten", "knopf"],
         ["vorschau", "Vorschau starten", "knopf"],
-      ].map(([befehl, text, klasse]) => {
+      ].map(([text, klasse]) => {
         const k = el("button", { type: "button", class: klasse }, text);
-        k.addEventListener("click", () => starten(befehl, k));
+        k.addEventListener("click", () => starten(k));
         return k;
       });
       const liste = Z.laeufeFehler ? el("p", { class: "leer" }, Z.laeufeFehler)
