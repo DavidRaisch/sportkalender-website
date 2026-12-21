@@ -1591,7 +1591,7 @@ input[type="checkbox"], input[type="radio"] {
   }
 
   async function laufStarten(befehl) {
-    await api(`${workflowPfad()}/dispatches`, { methode: "POST", wofuer: "lauf", koerper: { ref: V.zweig, inputs: { befehl } } });
+    await api(`${workflowPfad()}/dispatches`, { methode: "POST", wofuer: "lauf", koerper: { ref: V.zweig } });
   }
 
   function tokenLink() {
